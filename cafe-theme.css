@@ -520,7 +520,8 @@ tr:hover .chord, tr:hover .chord-tag {
 .segment-error { color: #b74725; }
 .segment-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .edited-badge { display: block; color: #d9552b; font-size: 10px; }
-.segment-edit { display: block; margin-top: 5px; padding: 5px 8px; min-height: 32px; font-size: 12px; }
+.segment-edit { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; margin: 0 0 0 8px; padding: 4px 8px; min-height: 28px; font-size: 12px; white-space: nowrap; background: #f2f6f2; border-color: #c5d7ca; }
+.segment-edit:hover { background: #e6f0e9; border-color: #8eae9b; }
 .recognition-preparation:has(button[hidden]) .progress-label:empty { display: none; }
 input[type="range"], input[type="checkbox"] { accent-color: #235448; }
 ::-webkit-scrollbar-thumb { background: #b9c3b6; border-radius: 999px; }

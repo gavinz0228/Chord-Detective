@@ -2,10 +2,10 @@
   'use strict';
   function mount(host, adapter) {
     const t = key => root.ChordI18n.t(key);
-    let editing = false, busy = false, selected = -1, undo = [];
+    let busy = false, selected = -1, undo = [];
     const toolbar = document.createElement('div');
     toolbar.className = 'result-tools';
-    toolbar.innerHTML = '<button type="button" data-key="editResults"></button><button type="button" data-key="undoEdit"></button><select aria-label="Export format"><option value="json">JSON</option><option value="csv">CSV</option><option value="txt">TXT</option></select><button type="button" data-key="exportResults"></button><details class="result-explanation"><summary data-key="scoreMeaning"></summary><p data-key="matchExplanation"></p></details>';
+    toolbar.innerHTML = '<button type="button" data-key="undoEdit"></button><select aria-label="Export format"><option value="json">JSON</option><option value="csv">CSV</option><option value="txt">TXT</option></select><button type="button" data-key="exportResults"></button><details class="result-explanation"><summary data-key="scoreMeaning"></summary><p data-key="matchExplanation"></p></details>';
     host.append(toolbar);
     const dialog = document.createElement('dialog');
     dialog.className = 'segment-dialog';
@@ -21,11 +21,8 @@
     }
     function update() {
       const count = adapter.get().length;
-      controls.editResults.disabled = busy || !count || adapter.live?.();
-      controls.editResults.setAttribute('aria-pressed', String(editing));
       controls.undoEdit.disabled = busy || !undo.length;
       controls.exportResults.disabled = busy || !count;
-      controls.editResults.classList.toggle('active', editing);
     }
     function commit(segments) {
       undo.push(structuredClone(adapter.get()));
@@ -74,7 +71,6 @@
       rows.splice(selected + 1, 1); commit(rows);
     };
     dialog.addEventListener('close', () => { selected = -1; });
-    controls.editResults.onclick = () => { editing = !editing; adapter.render(); update(); };
     controls.undoEdit.onclick = () => {
       if (busy || !undo.length) return;
       adapter.set(undo.pop()); adapter.changed(); update();
@@ -93,12 +89,12 @@
     return {
       update,
       busy(value) { busy = value; if (value && dialog.open) dialog.close(); update(); },
-      reset() { undo = []; editing = false; if (dialog.open) dialog.close(); update(); },
+      reset() { undo = []; if (dialog.open) dialog.close(); update(); },
       row(rowElement, segment, index) {
         if (segment.edited) { const badge = document.createElement('small'); badge.className = 'edited-badge'; badge.textContent = t('manuallyEdited'); rowElement.cells[1]?.append(badge); }
-        if (!editing || busy) return;
+        if (busy || adapter.live?.()) return;
         const button = document.createElement('button');
-        button.type = 'button'; button.className = 'segment-edit'; button.textContent = t('editSegment');
+        button.type = 'button'; button.className = 'segment-edit'; button.textContent = '✎ ' + t('editSegment');
         button.setAttribute('aria-label', t('editSegment') + ' ' + ToolCore.chordName(segment.chord));
         button.onclick = event => { event.stopPropagation(); open(index); };
         rowElement.cells[1]?.append(button);
