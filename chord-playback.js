@@ -34,9 +34,9 @@
   // fills a short scheduling window; chord boundaries are sample-timed by Web Audio.
   function createEngine(context) {
     const musicGain = context.createGain(), chordGain = context.createGain(), output = context.createDynamicsCompressor();
-    output.threshold.value = -3; output.knee.value = 12; output.ratio.value = 8;
+    output.threshold.value = -1; output.knee.value = 6; output.ratio.value = 4;
     output.attack.value = .003; output.release.value = .12; output.connect(context.destination);
-    musicGain.gain.value = .8; chordGain.gain.value = .3;
+    musicGain.gain.value = .5; chordGain.gain.value = 1;
     musicGain.connect(output); chordGain.connect(output);
     let timeline = [], signature = '', transport = null, cursor = 0, timer = null, enabled = true;
     const voices = new Set();
@@ -56,16 +56,16 @@
     function sound(notes, start, end) {
       const length = end - start;
       if (length <= .004) return;
-      const attack = Math.min(.012, length / 4), decay = Math.min(.2, length * .45);
-      const release = Math.min(.06, length / 4), peak = .15 / Math.sqrt(notes.length);
+      const attack = Math.min(.003, length / 4), decay = Math.min(.18, length * .45);
+      const release = Math.min(.05, length / 4), peak = .22 / Math.sqrt(notes.length);
       for (const midi of notes) {
         const osc = context.createOscillator(), gain = context.createGain();
         const voice = { osc, gain }; voices.add(voice);
         osc.type = 'triangle'; osc.frequency.value = 440 * 2 ** ((midi - 69) / 12);
         gain.gain.setValueAtTime(0, start);
         gain.gain.linearRampToValueAtTime(peak, start + attack);
-        gain.gain.exponentialRampToValueAtTime(peak * .28, start + decay);
-        gain.gain.setValueAtTime(peak * .28, end - release);
+        gain.gain.exponentialRampToValueAtTime(peak * .34, start + decay);
+        gain.gain.setValueAtTime(peak * .34, end - release);
         gain.gain.linearRampToValueAtTime(0, end);
         osc.connect(gain); gain.connect(chordGain);
         osc.onended = () => { osc.disconnect(); gain.disconnect(); voices.delete(voice); };
@@ -103,10 +103,11 @@
       start(when, offset, duration) { transport = { when, offset, duration }; reschedule(); },
       stop() { transport = null; stopTimer(); clearVoices(); },
       setEnabled(value) { enabled = Boolean(value); reschedule(); },
-      setVolume(kind, value) {
+      setVolume(kind, value, immediate = false) {
         const gain = kind === 'music' ? musicGain : chordGain;
         const volume = Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0;
-        gain.gain.setTargetAtTime(volume, context.currentTime, .012);
+        if (immediate) gain.gain.setValueAtTime(volume, context.currentTime);
+        else gain.gain.setTargetAtTime(volume, context.currentTime, .012);
       },
       dispose() { this.stop(); musicGain.disconnect(); chordGain.disconnect(); output.disconnect(); }
     };
@@ -115,7 +116,7 @@
   function mount(host, adapter) {
     let engine = null, context = null;
     host.classList.add('chord-playback-mixer');
-    host.innerHTML = '<label class="chord-playback-toggle"><input type="checkbox" checked><span data-copy="syncChords"></span></label><label class="chord-playback-volume"><span data-copy="musicVolume"></span><input data-volume="music" type="range" min="0" max="100" value="80"><output>80%</output></label><label class="chord-playback-volume"><span data-copy="chordVolume"></span><input data-volume="chords" type="range" min="0" max="100" value="30"><output>30%</output></label><small data-copy="syncChordsHint"></small>';
+    host.innerHTML = '<label class="chord-playback-toggle"><input type="checkbox" checked><span data-copy="syncChords"></span></label><label class="chord-playback-volume"><span data-copy="musicVolume"></span><input data-volume="music" type="range" min="0" max="100" value="50"><output>50%</output></label><label class="chord-playback-volume"><span data-copy="chordVolume"></span><input data-volume="chords" type="range" min="0" max="100" value="100"><output>100%</output></label><small data-copy="syncChordsHint"></small>';
     const toggle = host.querySelector('input[type="checkbox"]');
     const sliders = [...host.querySelectorAll('[data-volume]')];
     function ensureEngine() {
@@ -123,7 +124,7 @@
       if (!engine || context !== next) {
         engine?.dispose(); context = next; engine = createEngine(context);
         engine.setEnabled(toggle.checked);
-        for (const slider of sliders) engine.setVolume(slider.dataset.volume, Number(slider.value) / 100);
+        for (const slider of sliders) engine.setVolume(slider.dataset.volume, Number(slider.value) / 100, true);
       }
       return engine;
     }

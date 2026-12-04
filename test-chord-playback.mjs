@@ -59,8 +59,11 @@ assert.equal(context.oscillators.at(-1).startTime,10.1);
 engine.setTimeline(segments,2);
 assert.ok(context.oscillators.at(-1).frequency.value>0);
 assert.equal(segments[1].chord.root,5,'listening transposition never changes saved results');
+const defaultCtx=new Context();createEngine(defaultCtx);
+assert.equal(defaultCtx.gains[0].gain.value,.5,'music bus defaults to 50%');
+assert.equal(defaultCtx.gains[1].gain.value,1,'chord bus defaults to 100%');
 engine.setVolume('music',0);assert.equal(context.gains[0].gain.value,0);
-assert.equal(context.gains[1].gain.value,.3,'muting the recording keeps the chord bus independent');
+assert.equal(context.gains[1].gain.value,1,'muting the recording keeps the chord bus independent');
 engine.setVolume('chords',.7);assert.equal(context.gains[1].gain.value,.7);
 engine.setTimeline([]);assert.equal(timers.size,0);engine.dispose();
 
@@ -102,7 +105,7 @@ for(const page of ['index.html','index_demucs.html']) {
   assert.equal(ctx.sources.length,before+1,page+' only the latest rapid seek starts');
   assert.equal(ctx.sources.at(-1).startArgs[1],3);
   stop();
-  assert.match(html,/chord-playback\.js\?v=20261204-sync/);
+  assert.match(html,/chord-playback\.js\?v=20261204-sync2/);
   assert.match(html,/chordPlayback\.refresh\(\)/);
 }
 console.log('PASS: chord/slash voicings, exact clock scheduling, seeks, gaps, mute/volume, live edits/transposition, bounded scheduling, cleanup and both real page transports including async resume races.');
