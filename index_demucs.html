@@ -924,7 +924,7 @@ function mergeSegments(results) {
   const merged = [];
   for (const item of results) {
     const prev = merged[merged.length - 1];
-    if (prev && chordName(prev.chord) === chordName(item.chord) && item.start - prev.end < 0.55) {
+    if (prev && chordName(prev.chord) === chordName(item.chord)) {
       prev.end = item.end;
       prev.confidences.push(item.chord.confidence);
       prev.chroma = avgChroma(prev.chroma, item.chroma);
@@ -949,18 +949,15 @@ async function analyze() {
 
   const mono = mixToMono(state.buffer);
   const sr = state.buffer.sampleRate;
-  const wSec = 0.5;
+  const wSec = 1.5;
   const hopSize = Math.max(1, Math.floor(sr * wSec));
-  const fftSize = Math.max(2048, Math.min(16384, nearestPow2(hopSize)));
+  const fftSize = Math.max(2048, Math.min(32768, nearestPow2(hopSize)));
   const results = [];
 
   for (let start = 0; start < mono.length; start += hopSize) {
     if(!current())return;
     const slice = mono.subarray(start, Math.min(start + fftSize, mono.length));
     if (slice.length < 512) break;
-    let sumSq = 0;
-    for (let i = 0; i < slice.length; i++) sumSq += slice[i] * slice[i];
-    if (Math.sqrt(sumSq / slice.length) < 0.002) continue;
     const chroma = chromaFromFrame(slice, sr);
     results.push({
       start: start / sr, end: Math.min(start + hopSize, mono.length) / sr, chroma,

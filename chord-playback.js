@@ -34,7 +34,7 @@
   // fills a short scheduling window; chord boundaries are sample-timed by Web Audio.
   function createEngine(context) {
     const musicGain = context.createGain(), chordGain = context.createGain(), output = context.createDynamicsCompressor();
-    output.threshold.value = -1; output.knee.value = 6; output.ratio.value = 4;
+    output.threshold.value = -3; output.knee.value = 12; output.ratio.value = 8;
     output.attack.value = .003; output.release.value = .12; output.connect(context.destination);
     musicGain.gain.value = .5; chordGain.gain.value = 1;
     musicGain.connect(output); chordGain.connect(output);
@@ -56,16 +56,16 @@
     function sound(notes, start, end) {
       const length = end - start;
       if (length <= .004) return;
-      const attack = Math.min(.003, length / 4), decay = Math.min(.18, length * .45);
-      const release = Math.min(.05, length / 4), peak = .22 / Math.sqrt(notes.length);
+      const attack = Math.min(.004, length / 4), decay = Math.min(.2, length * .45);
+      const release = Math.min(.06, length / 4), peak = .15 / Math.sqrt(notes.length);
       for (const midi of notes) {
         const osc = context.createOscillator(), gain = context.createGain();
         const voice = { osc, gain }; voices.add(voice);
         osc.type = 'triangle'; osc.frequency.value = 440 * 2 ** ((midi - 69) / 12);
         gain.gain.setValueAtTime(0, start);
         gain.gain.linearRampToValueAtTime(peak, start + attack);
-        gain.gain.exponentialRampToValueAtTime(peak * .34, start + decay);
-        gain.gain.setValueAtTime(peak * .34, end - release);
+        gain.gain.exponentialRampToValueAtTime(peak * .28, start + decay);
+        gain.gain.setValueAtTime(peak * .28, end - release);
         gain.gain.linearRampToValueAtTime(0, end);
         osc.connect(gain); gain.connect(chordGain);
         osc.onended = () => { osc.disconnect(); gain.disconnect(); voices.delete(voice); };

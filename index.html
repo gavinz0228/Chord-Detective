@@ -549,7 +549,7 @@ async function analyzeFile(){
     const pct=Math.round((i/nF)*100);setStatus("statusInferenceProgress",{pct});updateSkeleton(pct);await zz(0)}
   const tn=ntt(allN);setStatus("statusMatching");
   const ws=.5,du=buffer.duration,cs=[];
-  for(let pos=0;pos<du;pos+=ws){if(!current())return;const te=Math.min(pos+ws,du),ap=new Set();for(const n of tn){if(n.st<te&&n.st+n.dur>pos&&(n.st>=pos||n.st+n.dur-pos>=Math.min(.15,(te-pos)*.3)))ap.add(((n.pm%12)+12)%12)}if(ap.size>0)cs.push({st:pos,en:te,chord:dcpc(ap),pcs:[...ap]});if(cs.length%64===0)await zz(0)}
+  for(let pos=0;pos<du;pos+=ws){if(!current())return;const te=Math.min(pos+ws,du),ap=new Set();for(const n of tn)if(n.st<te&&n.st+n.dur>pos)ap.add(((n.pm%12)+12)%12);if(ap.size>0)cs.push({st:pos,en:te,chord:dcpc(ap),pcs:[...ap]});if(cs.length%64===0)await zz(0)}
   if(!current())return;S.res=mergeRes(cs);S.resultsReady=true;setStatus("statusComplete");renderRes();drawWaveform();await persistSong();
   }catch(error){if(current()){setStatus("analysisFailed");$("loadModelBtn").hidden=false;$("loadModelBtn").disabled=false;renderRes()}console.error(error)}
   finally{if(analysisTasks.current(token)){hideSkeleton();$("status").classList.remove("analyzing");analysisRunning=false;resultEditor?.busy(false)}}
