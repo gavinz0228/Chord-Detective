@@ -644,9 +644,8 @@ async function playAt(t){
   try{
     S.ctx=S.ctx||new AudioContext();if(S.ctx.state==="suspended")await S.ctx.resume();
     if(token!==S.playToken||S.buf!==buffer)return;
-    const pos=cl(Number(t)||0,0,Math.max(0,buffer.duration-.01)),src=S.ctx.createBufferSource();
-    src.buffer=buffer;chordPlayback.connectSource(src);chordPlayback.refresh?.();
-    const when=S.ctx.currentTime+.02;S.src=src;S.sa=when-pos;S.pa=pos;S.playing=true;
+    const pos=cl(Number(t)||0,0,Math.max(0,buffer.duration-.01)),src=S.ctx.createBufferSource(),when=S.ctx.currentTime+.02;
+    src.buffer=buffer;chordPlayback.connectSource(src);S.src=src;S.sa=when-pos;S.pa=pos;S.playing=true;
     src.onended=()=>{
       if(token!==S.playToken||S.src!==src)return;
       chordPlayback.stop();if(S.raf)cancelAnimationFrame(S.raf);S.raf=null;src.disconnect();

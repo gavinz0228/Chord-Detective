@@ -56,7 +56,7 @@
     function sound(notes, start, end) {
       const length = end - start;
       if (length <= .004) return;
-      const attack = Math.min(.004, length / 4), decay = Math.min(.2, length * .45);
+      const attack = Math.min(.012, length / 4), decay = Math.min(.2, length * .45);
       const release = Math.min(.06, length / 4), peak = .15 / Math.sqrt(notes.length);
       for (const midi of notes) {
         const osc = context.createOscillator(), gain = context.createGain();
@@ -103,11 +103,10 @@
       start(when, offset, duration) { transport = { when, offset, duration }; reschedule(); },
       stop() { transport = null; stopTimer(); clearVoices(); },
       setEnabled(value) { enabled = Boolean(value); reschedule(); },
-      setVolume(kind, value, immediate = false) {
+      setVolume(kind, value) {
         const gain = kind === 'music' ? musicGain : chordGain;
         const volume = Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0;
-        if (immediate) gain.gain.setValueAtTime(volume, context.currentTime);
-        else gain.gain.setTargetAtTime(volume, context.currentTime, .012);
+        gain.gain.setTargetAtTime(volume, context.currentTime, .012);
       },
       dispose() { this.stop(); musicGain.disconnect(); chordGain.disconnect(); output.disconnect(); }
     };
@@ -124,7 +123,7 @@
       if (!engine || context !== next) {
         engine?.dispose(); context = next; engine = createEngine(context);
         engine.setEnabled(toggle.checked);
-        for (const slider of sliders) engine.setVolume(slider.dataset.volume, Number(slider.value) / 100, true);
+        for (const slider of sliders) engine.setVolume(slider.dataset.volume, Number(slider.value) / 100);
       }
       return engine;
     }

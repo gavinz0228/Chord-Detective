@@ -1084,9 +1084,8 @@ async function playFrom(offset) {
     if (state.audioContext.state === 'suspended') await state.audioContext.resume();
     if(token!==state.playToken||state.buffer!==buffer)return;
     const pos=Number.isFinite(offset)&&offset<buffer.duration-.01?Math.max(0,offset):0;
-    const src = state.audioContext.createBufferSource();
-    src.buffer = buffer; chordPlayback.connectSource(src); chordPlayback.refresh?.();
-    const when=state.audioContext.currentTime+.02;
+    const src = state.audioContext.createBufferSource(), when=state.audioContext.currentTime+.02;
+    src.buffer = buffer; chordPlayback.connectSource(src);
     state.source = src; state.startedAt = when-pos;
     state.pausedAt = pos; state.playing = true;
     src.onended = () => {
