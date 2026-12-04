@@ -38,6 +38,10 @@ assert.equal(json.tuning, 'original');
 assert.equal(json.segments[1].chord, 'Am');
 assert.match(core.exportData(segments, 'csv', ''), /0,2,C,0,false/);
 assert.match(core.exportData(segments, 'txt', ''), /2\.00–4\.00\tAm/);
+const preciseSegs = [{ start: 1.23456, end: 2.98765, chord: { root: 0, suffix: '', confidence: .8 } }];
+assert.equal(JSON.parse(core.exportData(preciseSegs, 'json', '')).segments[0].start, 1.23456);
+assert.match(core.exportData(preciseSegs, 'csv', ''), /1\.23456,2\.98765,C/);
+assert.match(core.exportData(preciseSegs, 'txt', ''), /1\.23456–2\.98765\tC/);
 
 // Seed an old v1 database and verify the upgrade preserves audio/results while
 // history listing returns metadata only. No production/browser storage is touched.

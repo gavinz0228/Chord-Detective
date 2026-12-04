@@ -34,10 +34,11 @@
     if (!Number.isFinite(duration) || duration <= 0 || duration > (separation ? 300 : 900)) throw Error(separation ? 'separationTooLong' : 'audioTooLong');
   }
   function exportData(segments, format, name) {
-    const rows = segments.map(s => ({ start: +s.start.toFixed(3), end: +s.end.toFixed(3), chord: chordName(s.chord), matchScore: s.chord.confidence ?? null, edited: !!s.edited }));
+    const fmtTxt = v => Number.isInteger(v) ? v.toFixed(2) : String(v);
+    const rows = segments.map(s => ({ start: s.start, end: s.end, chord: chordName(s.chord), matchScore: s.chord.confidence ?? null, edited: !!s.edited }));
     if (format === 'json') return JSON.stringify({ version: 1, song: name, tuning: 'original', scoreMeaning: 'Algorithm match score, not probability of correctness', segments: rows }, null, 2);
     if (format === 'csv') return 'start_seconds,end_seconds,chord,match_score,edited\r\n' + rows.map(s => [s.start, s.end, s.chord, s.matchScore ?? '', s.edited].join(',')).join('\r\n');
-    return rows.map(s => `${s.start.toFixed(2)}–${s.end.toFixed(2)}\t${s.chord}`).join('\n');
+    return rows.map(s => `${fmtTxt(s.start)}–${fmtTxt(s.end)}\t${s.chord}`).join('\n');
   }
   function createStorage(idb) {
     let opening;

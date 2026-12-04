@@ -761,7 +761,7 @@ els.waveCanvas.addEventListener('mousemove', (e) => {
   if (!state.buffer) return;
   const rect = els.waveCanvas.getBoundingClientRect();
   const time = Math.max(0, Math.min(state.buffer.duration, (e.clientX - rect.left) / rect.width * state.buffer.duration));
-  els.timeTooltip.textContent = fmtTime(time);
+  els.timeTooltip.textContent = fmtExactTime(time);
   els.timeTooltip.style.left = (e.clientX - rect.left) + 'px';
   els.timeTooltip.style.opacity = '1';
 });
@@ -998,7 +998,7 @@ function renderResults() {
   els.emptyState.style.display = state.results.length ? 'none' : 'block';
   filtered.forEach(s => {
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${fmtTime(s.start)} - ${fmtTime(s.end)}</td>
+    tr.innerHTML = `<td>${fmtExactTime(s.start)} - ${fmtExactTime(s.end)}</td>
       <td><span class="chord-tag">${chordName(s.chord)}</span></td>
       <td>${noteName(s.bass)}</td>
       <td>${s.pitch ? noteName(s.pitch.pc) : '-'}</td>
@@ -1148,6 +1148,7 @@ function noteName(pc) {
   return notes[((pc % 12) + 12) % 12];
 }
 function fmtTime(s) { const m = Math.floor(s/60); const sec = Math.floor(s%60).toString().padStart(2,'0'); return `${m}:${sec}`; }
+function fmtExactTime(s) { const t = Math.max(0, Number(s) || 0), ms = Math.round(t * 1000), m = Math.floor(ms / 60000), sec = ((ms % 60000) / 1000).toFixed(3).padStart(6, '0'); return `${m}:${sec}`; }
 function nearestPow2(v) { return 2 ** Math.round(Math.log2(Math.max(2, v))); }
 function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 function nextFrame() { return new Promise(r => requestAnimationFrame(r)); }

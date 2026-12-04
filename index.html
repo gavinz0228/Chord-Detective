@@ -369,7 +369,7 @@ const t=(key,params)=>ChordI18n.t(key,params);
 const NS=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"],NF=["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
 const BP_URL="https://cdn.jsdelivr.net/npm/@spotify/basic-pitch/model/model.json";
 const SR=22050,AFPS=Math.floor(22050/256),MO=21;
-const $=id=>document.getElementById(id);const ft=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");const cl=(v,l,h)=>Math.max(l,Math.min(h,v));
+const $=id=>document.getElementById(id);const ft=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");const ftExact=s=>{const t=Math.max(0,Number(s)||0),ms=Math.round(t*1000),m=Math.floor(ms/60000),sec=((ms%60000)/1000).toFixed(3).padStart(6,"0");return m+":"+sec};const cl=(v,l,h)=>Math.max(l,Math.min(h,v));
 const zz=ms=>new Promise(r=>setTimeout(r,ms));
 
 // STATE
@@ -515,7 +515,7 @@ function otnp(fr,on,ot=.5,ft=.3,mnl=5,io=true){const[mu,sd]=msd(fr);const ift=ft
     let i=br+1,k=0;while(i<fr.length-1&&k<11){if(re[i][bc]<ift)k++;else k=0;re[i][bc]=0;if(bc<87)re[i][bc+1]=0;if(bc>0)re[i][bc-1]=0;i++}const ie=i-1-k;i=br-1;k=0;
     while(i>0&&k<11){if(re[i][bc]<ift)k++;else k=0;re[i][bc]=0;if(bc<87)re[i][bc+1]=0;if(bc>0)re[i][bc-1]=0;i--}const is=i+1+k;if(is<0||ie>=fr.length||ie-is<=mnl)continue;
     ne.push({sf:is,df:ie-is,pm:bc+MO,amp:fr.slice(is,ie).reduce((a,r)=>a+r[bc],0)/(ie-is)})}return ne}
-function mft(f){const WO=(256/SR)*(172-(SR*2-256)/256)+.0018;return(f*256)/SR-WO*Math.floor(f/172)}
+function mft(f){return(f*256)/SR}
 function ntt(n){return n.map(n=>{const s=mft(n.sf);return{...n,st:s,dur:mft(n.sf+n.df)-s}})}
 function dcpc(pcs){if(pcs.size===0)return{root:0,suffix:"",confidence:0};let b={root:0,suffix:"",confidence:-Infinity};
   for(let r=0;r<12;r++)for(const t of CT_FILE){const tp=new Set(t.i.map(iv=>(r+iv)%12));let m=0,e=0;for(const pc of pcs)tp.has(pc)?m++:e++;
@@ -548,15 +548,20 @@ async function analyzeFile(){
     const ns=otnp(fA,oA,.5,.3,5,true),off=i*(HS/256);ns.forEach(n=>n.sf+=off);allN.push(...ns);
     const pct=Math.round((i/nF)*100);setStatus("statusInferenceProgress",{pct});updateSkeleton(pct);await zz(0)}
   const tn=ntt(allN);setStatus("statusMatching");
-  const ws=.5,du=buffer.duration,cs=[];
-  for(let pos=0;pos<du;pos+=ws){if(!current())return;const te=Math.min(pos+ws,du),ap=new Set();for(const n of tn)if(n.st<te&&n.st+n.dur>pos)ap.add(((n.pm%12)+12)%12);if(ap.size>0)cs.push({st:pos,en:te,chord:dcpc(ap),pcs:[...ap]});if(cs.length%64===0)await zz(0)}
+  const du=buffer.duration,raw=tn.map(n=>({st:Math.max(0,n.st),en:Math.min(du,n.st+n.dur),pm:n.pm})).filter(n=>n.en>n.st).sort((a,b)=>a.pm-b.pm||a.st-b.st);
+  const stitched=[];for(const n of raw){const p=stitched[stitched.length-1];if(p&&p.pm===n.pm&&n.st-p.en<=.05)p.en=Math.max(p.en,n.en);else stitched.push({...n})}
+  const pts=[];for(const n of stitched)pts.push(n.st,n.en);pts.sort((a,b)=>a-b);
+  const events=[];for(const t of pts)if(!events.length||t-events[events.length-1]>=.035)events.push(t);
+  const cs=[];for(let i=0;i<events.length-1;i++){if(!current())return;const st=events[i],en=events[i+1],mid=(st+en)/2,ap=new Set();for(const n of stitched)if(n.st<=mid&&n.en>=mid)ap.add(((n.pm%12)+12)%12);if(ap.size>0)cs.push({st,en,chord:dcpc(ap),pcs:[...ap]});if(cs.length%64===0)await zz(0)}
   if(!current())return;S.res=mergeRes(cs);S.resultsReady=true;setStatus("statusComplete");renderRes();drawWaveform();await persistSong();
   }catch(error){if(current()){setStatus("analysisFailed");$("loadModelBtn").hidden=false;$("loadModelBtn").disabled=false;renderRes()}console.error(error)}
   finally{if(analysisTasks.current(token)){hideSkeleton();$("status").classList.remove("analyzing");analysisRunning=false;resultEditor?.busy(false)}}
 }
 
-function mergeRes(cs){const mg=[];for(const c of cs){const p=mg[mg.length-1];if(p&&cn(p.chord)===cn(c.chord)){p.en=c.en;p._c=(p._c||[p.chord.confidence]).concat(c.chord.confidence)}else mg.push({...c,_c:[c.chord.confidence]})}
-  mg.forEach(m=>m.chord.confidence=m._c.reduce((a,b)=>a+b,0)/m._c.length);return mg.filter(m=>m.en-m.st>=.3&&m.chord.confidence>.2)}
+function mergeRes(cs){
+  const mergeAdjacent=list=>{const mg=[];for(const c of list){const p=mg[mg.length-1];if(p&&cn(p.chord)===cn(c.chord)&&c.st-p.en<.08){p.en=c.en;p._c=(p._c||[p.chord.confidence]).concat(c._c||c.chord.confidence)}else mg.push({...c,_c:c._c?[...c._c]:[c.chord.confidence]})}mg.forEach(m=>m.chord.confidence=m._c.reduce((a,b)=>a+b,0)/m._c.length);return mg};
+  return mergeAdjacent(mergeAdjacent(cs).filter(m=>m.en-m.st>=.2&&m.chord.confidence>.2));
+}
 
 function showSkeleton(){
   $("emptyState").style.display="none";const sk=$("skeletonBody")||(()=>{const d=document.createElement("div");d.id="skeletonBody";$("resultBody").parentNode.insertBefore(d,$("resultBody"));$("resultBody").style.display="none";return d})();
@@ -593,7 +598,7 @@ function renderRes(){
     const expected=chordExpected(r.chord),missing=expected.filter(ep=>!r.pcs.some(p=>((p%12)+12)%12===((ep%12)+12)%12));
     const isExpected=p=>expected.some(ep=>((p%12)+12)%12===((ep%12)+12)%12);
     const matched=r.pcs.filter(isExpected),extra=r.pcs.filter(p=>!isExpected(p));
-    trEl.innerHTML=`<td>${ft(st)} – ${ft(en)}</td><td><span class="chord">${displayChord(r.chord)}</span></td><td>${n[tr(r.chord.root)]}</td><td><div class="notes">${matched.map(p=>`<span class="note">${n[tr(p)]}</span>`).join("")}${extra.map(p=>`<span class="note-extra">${n[tr(p)]}</span>`).join("")}${missing.map(p=>`<span class="note-miss">${n[tr(p)]}</span>`).join("")}</div></td><td><div class="cbar"><div class="cbar-fill" style="width:${Math.round((r.chord.confidence??0)*100)}%"></div></div></td>`;
+    trEl.innerHTML=`<td>${ftExact(st)} – ${ftExact(en)}</td><td><span class="chord">${displayChord(r.chord)}</span></td><td>${n[tr(r.chord.root)]}</td><td><div class="notes">${matched.map(p=>`<span class="note">${n[tr(p)]}</span>`).join("")}${extra.map(p=>`<span class="note-extra">${n[tr(p)]}</span>`).join("")}${missing.map(p=>`<span class="note-miss">${n[tr(p)]}</span>`).join("")}</div></td><td><div class="cbar"><div class="cbar-fill" style="width:${Math.round((r.chord.confidence??0)*100)}%"></div></div></td>`;
     resultEditor?.row(trEl,r,S.res.indexOf(r));
     trEl.addEventListener("click",()=>{if(S.buf)seekTo(st)});tb.appendChild(trEl)}
   const f=S.res[S.res.length-1];if(f){$("nowChord").textContent=displayChord(f.chord);$("nowNoteCount").textContent=t("noteUnits",{count:f.pcs.length});$("keyGuess").textContent=f.pcs.length>=2?t("keyValue",{note:n[tr(f.pcs[0])] }):"—"}
@@ -629,7 +634,7 @@ function drawWaveform(){
 
 function seekTo(t){if(!S.buf)return;playAt(t)}
 function upPh(){const el=(S.playing?cl(S.ctx.currentTime-S.sa,0,S.buf.duration):S.pa),du=S.buf.duration,pr=cl(el/du,0,1),box=$("canvasBox"),ph=$("playhead"),tt=$("timeTooltip");
-  ph.style.left=pr*box.clientWidth+"px";ph.style.opacity="1";tt.textContent=ft(el);tt.style.left=ph.style.left;tt.style.opacity="1";
+  ph.style.left=pr*box.clientWidth+"px";ph.style.opacity="1";tt.textContent=ftExact(el);tt.style.left=ph.style.left;tt.style.opacity="1";
   let found=false;
   for(const r of S.res){if(el>=r.st&&el<r.en){const n=$("notationSelect").value==="flat"?NF:NS;$("nowChord").textContent=displayChord(r.chord);$("nowNoteCount").textContent=t("noteUnits",{count:r.pcs.length});found=true;break}}
   syncActiveRow(el,!S.playing,true);
