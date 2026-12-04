@@ -4,7 +4,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Root → redirect to index_demucs.html
+    // Fallback root requests use the main recognition page.
     if (url.pathname === "/" || url.pathname === "") {
       return Response.redirect(url.origin + "/index.html", 302);
     }

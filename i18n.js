@@ -6,6 +6,7 @@
   // Shared task-oriented copy takes precedence over page-specific engine labels.
   const friendlyCopy = {
     en: {
+      syncChords: "Play chords along", musicVolume: "Audio volume", chordVolume: "Chord volume", syncChordsHint: "Detected chords play along with the audio. Turn off to compare with the recording.", transposedChordsHint: "Only chord playback is transposed; the audio stays in its original key.", playbackFailed: "Could not start playback. Please try again.",
       visitCafe: "Explore Chord.Cafe ↗", cafeDescription: "Find chord charts. Practice guitar.",
       confidence: "Match score", minimumConfidence: "Minimum match score", noChordConfidence: "No segments above {pct}% match score", scoreMeaning: "About match scores & export",
       matchExplanation: "Match scores compare notes with chord templates; they are not accuracy percentages. Edited segments keep the original score. Editing and export use the original key and all segments, including hidden ones.",
@@ -19,6 +20,7 @@
       fileLimits: "Up to 64MB and 15 minutes per audio file.", separationLimits: "Up to 64MB and 5 minutes for separation. Results are not auto-saved — export them to keep them.",
       fileTooLarge: "Choose a non-empty audio file no larger than 64MB.", audioTooLong: "Audio must be no longer than 15 minutes. Trim it and try again.", separationTooLong: "For separation, choose audio no longer than 5 minutes. Trim it and try again.",
       heroSub: "Choose a song, find its chords, then listen and check the results.", inputSource: "Choose a tool",
+      humMelody: "Hum to melody", humMelodyNote: "Turn humming into notes",
       microphone: "Live instrument", micNote: "Play and detect", fileUpload: "Song chords", quickFile: "Song chords", quickAnalysis: "Song chords", fileNote: "Choose a song to begin", analysisNote: "Listen and check chords",
       stemSeparation: "Vocals & accompaniment", demucsNote: "Separate, then detect", currentMode: "Current tool",
       pageHeading: "Vocals & accompaniment", subhead: "Separate a song into vocals and instruments, then find chords in the accompaniment.",
@@ -35,6 +37,7 @@
       separationAgain: "Separate again", decodingFailed: "Could not read this audio file. Please choose another.", processingLog: "Processing details", micQuiet: "Play a chord, or move closer to the microphone."
     },
     "zh-CN": {
+      syncChords: "同步播放和弦", musicVolume: "音频音量", chordVolume: "和弦音量", syncChordsHint: "识别出的和弦会随音频播放，关闭即可对照原音。", transposedChordsHint: "试听和弦已变调，音频仍为原调。", playbackFailed: "无法开始播放，请重试。",
       visitCafe: "逛逛 Chord.Cafe ↗", cafeDescription: "找曲谱，练吉他",
       confidence: "匹配度", minimumConfidence: "最低匹配度", noChordConfidence: "没有匹配度达到 {pct}% 的片段", scoreMeaning: "匹配度与导出说明",
       matchExplanation: "匹配度是音符与和弦模板的相似程度，不代表正确率。人工修改后保留原始分数。编辑与导出采用原调，导出包含被筛选隐藏的片段。",
@@ -48,6 +51,7 @@
       fileLimits: "支持最大 64MB、15 分钟以内的音频。", separationLimits: "分离支持最大 64MB、5 分钟以内的音频。结果不自动保存，请导出保留。",
       fileTooLarge: "请选择不超过 64MB 的非空音频文件。", audioTooLong: "音频不能超过 15 分钟，请裁剪后重试。", separationTooLong: "音轨分离仅支持 5 分钟以内的音频，请裁剪后重试。",
       heroSub: "选择歌曲，识别和弦，边听边校对。", inputSource: "选择工具",
+      humMelody: "哼唱转旋律", humMelodyNote: "把哼唱变成音符",
       microphone: "弹奏识别", micNote: "边弹边识别", fileUpload: "歌曲和弦识别", quickFile: "歌曲和弦识别", quickAnalysis: "歌曲和弦识别", fileNote: "选择歌曲开始分析", analysisNote: "边听边校对和弦",
       stemSeparation: "分离人声与伴奏", demucsNote: "分离后识别和弦", currentMode: "当前工具",
       pageHeading: "分离人声与伴奏", subhead: "将歌曲分成人声与乐器音轨，再从伴奏中识别和弦。",
@@ -64,6 +68,7 @@
       separationAgain: "重新分离", decodingFailed: "无法读取此音频文件，请换一个文件重试。", processingLog: "处理详情", micQuiet: "请弹奏和弦，或靠近一点麦克风。"
     },
   "zh-TW": {
+      syncChords: "同步播放和弦", musicVolume: "音訊音量", chordVolume: "和弦音量", syncChordsHint: "識別出的和弦會隨音訊播放，關閉即可對照原音。", transposedChordsHint: "試聽和弦已變調，音訊仍為原調。", playbackFailed: "無法開始播放，請重試。",
       visitCafe: "逛逛 Chord.Cafe ↗", cafeDescription: "找曲譜，練吉他",
       confidence: "匹配度", minimumConfidence: "最低匹配度", noChordConfidence: "沒有匹配度達到 {pct}% 的片段", scoreMeaning: "匹配度與導出說明",
       matchExplanation: "匹配度是音符與和弦模板的相似程度，不代表正確率。人工修改後保留原始分數。編輯與導出採用原調，導出包含被篩選隱藏的片段。",
@@ -77,6 +82,7 @@
       fileLimits: "支持最大 64MB、15 分鐘以內的音頻。", separationLimits: "分離支持最大 64MB、5 分鐘以內的音頻。結果不自動保存，請導出保留。",
       fileTooLarge: "請選擇不超過 64MB 的非空音頻文件。", audioTooLong: "音頻不能超過 15 分鐘，請裁剪後重試。", separationTooLong: "音軌分離僅支持 5 分鐘以內的音頻，請裁剪後重試。",
       heroSub: "選擇歌曲，識別和弦，邊聽邊校對。", inputSource: "選擇工具",
+      humMelody: "哼唱轉旋律", humMelodyNote: "把哼唱變成音符",
       microphone: "彈奏識別", micNote: "邊彈邊識別", fileUpload: "歌曲和弦識別", quickFile: "歌曲和弦識別", quickAnalysis: "歌曲和弦識別", fileNote: "選擇歌曲開始分析", analysisNote: "邊聽邊校對和弦",
       stemSeparation: "分離人聲與伴奏", demucsNote: "分離後識別和弦", currentMode: "當前工具",
       pageHeading: "分離人聲與伴奏", subhead: "將歌曲分成人聲與樂器音軌，再從伴奏中識別和弦。",

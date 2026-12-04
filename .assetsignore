@@ -7,6 +7,13 @@ package*.json
 test-*.mjs
 test_audio/
 .DS_Store
+.npm-cache/
+.wrangler/
+README.md
+CONTRIBUTING.md
+docs/
+wrangler.toml
+_worker.js
 test_audio/real_song*
 test_audio/real_song_no_vocal*
 test_audio/yujian*

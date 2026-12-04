@@ -241,7 +241,7 @@ tbody tr.paused-row{background:rgba(167,139,250,.12);border-left-color:var(--pur
 .float-btn svg{fill:var(--cyan);filter:drop-shadow(0 0 5px rgba(242,184,75,.34))}.float-btn.playing svg{fill:var(--magenta)}
 @media(max-width:600px){h1{font-size:42px}.app{width:min(100vw - 20px,1280px)}.hero{padding-bottom:18px}.hero-actions{width:100%}.hero-status{flex:1;min-width:0}.language-select{flex:none;width:118px;min-width:118px}}
 </style>
-<link rel="stylesheet" href="cafe-theme.css?v=20261202-inline-edit">
+<link rel="stylesheet" href="cafe-theme.css?v=20261204-sync">
 </head>
 <body>
 <div class="app">
@@ -256,10 +256,11 @@ tbody tr.paused-row{background:rgba(167,139,250,.12);border-left-color:var(--pur
 
   <div class="glass card-main">
       <div class="card-num">01</div><div class="card-label" data-i18n="inputSource">输入源</div>
-      <div class="tabs" id="inputTabs">
+      <div class="tabs melody-tool-nav" id="inputTabs">
         <button class="tab on" type="button" data-mode="mic"><span class="tab-icon">🎤</span><span class="tab-copy"><span class="tab-title" data-i18n="microphone">麦克风</span><span class="tab-note" data-i18n="micNote">实时 · 默认</span></span></button>
         <button class="tab" type="button" data-mode="file"><span class="tab-icon">♪</span><span class="tab-copy"><span class="tab-title" data-i18n="fileUpload">文件上传</span><span class="tab-note" data-i18n="fileNote">快速分析 · 低资源</span></span></button>
         <a class="tab tab-demucs" data-mode="demucs" href="index_demucs.html"><span class="tab-icon">◆</span><span class="tab-copy"><span class="tab-title" data-i18n="stemSeparation">AI 音轨分离</span><span class="tab-note" data-i18n="demucsNote">Demucs · 高资源</span></span></a>
+        <a class="tab" data-mode="melody" href="melody.html"><span class="tab-icon" aria-hidden="true">♫</span><span class="tab-copy"><span class="tab-title" data-i18n="humMelody">哼唱转旋律</span><span class="tab-note" data-i18n="humMelodyNote">把哼唱变成音符</span></span></a>
         <a class="tab tab-transpose" data-mode="transpose" href="transpose.html"><span class="tab-icon">↕</span><span class="tab-copy"><span class="tab-title" data-i18n="audioTranspose">音频转调</span><span class="tab-note" data-i18n="transposeNote">转换 · 下载 WAV</span></span></a>
       </div>
       <div id="fileSection" style="display:none">
@@ -296,6 +297,7 @@ tbody tr.paused-row{background:rgba(167,139,250,.12);border-left-color:var(--pur
     <div class="wave-ctrls" id="waveCtrls">
       <button class="btn btn-full btn-play" id="playBtn" disabled><svg id="playIcon" viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M8 5v14l11-7z"></path></svg> <span id="playLabel">播放音频</span></button>
     </div>
+    <div id="chordPlaybackControls"></div>
     <div class="wave-leg" id="waveLeg"><span><i class="ldot" style="background:var(--cyan);box-shadow:0 0 6px var(--cyan)"></i><span data-i18n="waveform">波形</span></span><span><i class="ldot" style="background:var(--magenta);box-shadow:0 0 6px var(--magenta)"></i><span data-i18n="position">位置</span></span><span><i class="ldot" style="background:rgba(168,85,247,0.3)"></i><span data-i18n="chordSegments">和弦段</span></span></div>
   </div>
 
@@ -313,9 +315,10 @@ tbody tr.paused-row{background:rgba(167,139,250,.12);border-left-color:var(--pur
 </button>
 
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.21.0/dist/tf.min.js"></script>
-<script src="i18n.js?v=20261021-locales"></script>
+<script src="i18n.js?v=20261204-sync"></script>
 <script src="tool-core.js?v=20261020-fixes"></script>
 <script src="result-editor.js?v=20261202-inline-edit"></script>
+<script src="chord-playback.js?v=20261204-sync"></script>
 
 <script>
 ChordI18n.register({
@@ -372,6 +375,7 @@ const zz=ms=>new Promise(r=>setTimeout(r,ms));
 // STATE
 const S={ctx:null,buf:null,origBuf:null,audioData:null,fn:"",fileSize:0,songId:"",vocalReduced:false,model:null,ml:false,res:[],resultsReady:false,playing:false,sa:0,pa:0,raf:null,src:null,playToken:0,activeSt:null,
   micStream:null,micSource:null,micAnalyser:null,micTimer:null,micListening:false,micStartedAt:0,micFrame:null,micCandidates:[],micStable:null,mode:"mic",transpose:0,statusKey:"statusWaiting",statusParams:{}};
+const chordPlayback=ToolPlayback.mount($("chordPlaybackControls"),{context:()=>S.ctx,segments:()=>S.res,transpose:()=>S.transpose,hasAudio:()=>!!S.buf&&S.mode==="file",stop:()=>stopPlay(false)});
 function setStatus(key,params={}){S.statusKey=key;S.statusParams=params;$("status").textContent=t(key,params)}
 function updateMicButton(){$("micBtn").textContent=t(S.micListening?"stopListening":"startListening");$("micBtn").classList.toggle("live",S.micListening)}
 const analysisTasks=ToolCore.createTasks(), fileTasks=ToolCore.createTasks();
@@ -577,6 +581,7 @@ function resizeCanvas(){const box=$("canvasBox"),c=$("waveCanvas");
 function tr(pc){return((pc+S.transpose)%12+12)%12}
 function displayChord(chord){return ToolCore.transposeChordName(chord,S.transpose,$("notationSelect").value==="flat")}
 function renderRes(){
+  chordPlayback.refresh();
   resultEditor?.update();
   const tb=$("resultBody"),n=$("notationSelect").value==="flat"?NF:NS;tb.innerHTML="";
   const thresh=parseInt($("confRange").value)/100;
@@ -623,7 +628,7 @@ function drawWaveform(){
   ctx.beginPath();ctx.strokeStyle="rgba(35,84,72,0.12)";ctx.lineWidth=.5;ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.stroke()}
 
 function seekTo(t){if(!S.buf)return;playAt(t)}
-function upPh(){const el=(S.playing?S.ctx.currentTime-S.sa:S.pa),du=S.buf.duration,pr=cl(el/du,0,1),box=$("canvasBox"),ph=$("playhead"),tt=$("timeTooltip");
+function upPh(){const el=(S.playing?cl(S.ctx.currentTime-S.sa,0,S.buf.duration):S.pa),du=S.buf.duration,pr=cl(el/du,0,1),box=$("canvasBox"),ph=$("playhead"),tt=$("timeTooltip");
   ph.style.left=pr*box.clientWidth+"px";ph.style.opacity="1";tt.textContent=ft(el);tt.style.left=ph.style.left;tt.style.opacity="1";
   let found=false;
   for(const r of S.res){if(el>=r.st&&el<r.en){const n=$("notationSelect").value==="flat"?NF:NS;$("nowChord").textContent=displayChord(r.chord);$("nowNoteCount").textContent=t("noteUnits",{count:r.pcs.length});found=true;break}}
@@ -633,12 +638,26 @@ function syncActiveRow(el,paused,autoScroll){const rows=$("resultBody").querySel
   rows.forEach(row=>{const st=parseFloat(row.getAttribute("data-st")),en=parseFloat(row.getAttribute("data-en")),on=el>=st&&el<en;row.classList.toggle("playing-row",on&&!paused);row.classList.toggle("paused-row",on&&paused);if(on){active=row;next=st}});
   const changed=next!==S.activeSt;S.activeSt=next;
   if(active&&autoScroll&&changed){const sc=$("resultScroll"),target=Math.max(0,active.offsetTop-(sc.clientHeight-active.offsetHeight)/2);sc.scrollTo({top:target,behavior:"smooth"})}}
-async function playAt(t){if(!S.buf)return;stopPlay(false);S.ctx=S.ctx||new AudioContext();if(S.ctx.state==="suspended")await S.ctx.resume();
-  const pos=cl(Number(t)||0,0,Math.max(0,S.buf.duration-.01)),src=S.ctx.createBufferSource();src.buffer=S.buf;src.connect(S.ctx.destination);S.src=src;S.playToken++;const token=S.playToken;
-  src.start(0,pos);S.sa=S.ctx.currentTime-pos;S.pa=pos;S.playing=true;src.onended=()=>{if(token!==S.playToken||S.src!==src)return;S.src=null;S.playing=false;S.pa=0;S.activeSt=null;setPlayUi(false);syncActiveRow(-1,false,false);$("playhead").style.left="0px";$("timeTooltip").textContent="0:00";$("liveDot").classList.remove("on")};setPlayUi(true);upPh()}
+async function playAt(t){
+  if(!S.buf)return;
+  const buffer=S.buf;stopPlay(false);const token=S.playToken;
+  try{
+    S.ctx=S.ctx||new AudioContext();if(S.ctx.state==="suspended")await S.ctx.resume();
+    if(token!==S.playToken||S.buf!==buffer)return;
+    const pos=cl(Number(t)||0,0,Math.max(0,buffer.duration-.01)),src=S.ctx.createBufferSource(),when=S.ctx.currentTime+.02;
+    src.buffer=buffer;chordPlayback.connectSource(src);S.src=src;S.sa=when-pos;S.pa=pos;S.playing=true;
+    src.onended=()=>{
+      if(token!==S.playToken||S.src!==src)return;
+      chordPlayback.stop();if(S.raf)cancelAnimationFrame(S.raf);S.raf=null;src.disconnect();
+      S.src=null;S.playing=false;S.pa=0;S.activeSt=null;setPlayUi(false);syncActiveRow(-1,false,false);
+      $("playhead").style.left="0px";$("timeTooltip").textContent="0:00";$("liveDot").classList.remove("on");
+    };
+    src.start(when,pos);chordPlayback.start(when,pos,buffer.duration);setPlayUi(true);upPh();
+  }catch(error){if(token===S.playToken){stopPlay(false);setStatus("playbackFailed")}console.warn(error)}
+}
 function setPlayUi(playing){$("playIcon").innerHTML=playing?'<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>':'<path d="M8 5v14l11-7z"></path>';$("playLabel").textContent=t(playing?"pause":"playAudio");
   $("floatIcon").innerHTML=playing?'<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>':'<path d="M8 5v14l11-7z"></path>';$("floatBtn").classList.toggle("playing",playing)}
-function stopPlay(reset=false){if(S.raf)cancelAnimationFrame(S.raf);S.raf=null;const pos=S.playing&&S.ctx?cl(S.ctx.currentTime-S.sa,0,S.buf?S.buf.duration:0):S.pa;const src=S.src;S.src=null;S.playToken++;if(src){try{src.stop()}catch(e){}try{src.disconnect()}catch(e){}}
+function stopPlay(reset=false){chordPlayback.stop();if(S.raf)cancelAnimationFrame(S.raf);S.raf=null;const pos=S.playing&&S.ctx?cl(S.ctx.currentTime-S.sa,0,S.buf?S.buf.duration:0):S.pa;const src=S.src;S.src=null;S.playToken++;if(src){try{src.stop()}catch(e){}try{src.disconnect()}catch(e){}}
   S.playing=false;S.pa=reset?0:pos;setPlayUi(false);if(S.buf&&!reset)upPh();if(reset){S.activeSt=null;syncActiveRow(-1,false,false)}}
 
 // ============ EVENTS ============
@@ -697,7 +716,7 @@ function showInputMode(mode,updateUrl=true){const tab=$("inputTabs").querySelect
   if(updateUrl){const url=new URL(location.href);url.searchParams.set("mode",mode);history.replaceState(null,"",url)}
   if(S.mode==="file"){$("fileSection").style.display="block";$("micSection").classList.remove("show");$("fileCards").style.display="";stopMic();if(S.buf)$("floatBtn").style.display="flex";resizeCanvas()}
   else{$("fileSection").style.display="none";$("micSection").classList.add("show");$("fileCards").style.display="none";S.buf=null;S.res=[];renderRes();$("floatBtn").style.display="none";resizeCanvas()}}
-$("inputTabs").addEventListener("click",e=>{const tab=e.target.closest(".tab");if(!tab)return;if(tab.dataset.mode==="demucs"){stopMic();return}showInputMode(tab.dataset.mode)});
+$("inputTabs").addEventListener("click",e=>{const tab=e.target.closest(".tab");if(!tab)return;if(tab.matches("a[href]")){stopMic();return}showInputMode(tab.dataset.mode)});
 $("fileInput").addEventListener("change",e=>{if(e.target.files[0])handleFile(e.target.files[0])});
 const dz=$("dropZone");dz.addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("drag")});dz.addEventListener("dragleave",()=>dz.classList.remove("drag"));
 dz.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("drag");if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0])});

@@ -1,0 +1,44 @@
+* { box-sizing: border-box; }
+body { margin: 0; }
+.melody-app { max-width: 950px; margin-inline: auto; }
+.melody-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
+.melody-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--green); font-weight: 750; text-decoration: none; }
+.melody-top select { padding-inline: 10px; font: inherit; }
+.melody-app h1 { margin: 0; }
+.melody-intro { margin: 10px 0 20px; color: var(--dim); line-height: 1.65; }
+.melody-record, .melody-result { padding: clamp(14px, 3vw, 24px); }
+.melody-result { margin-top: 14px; }
+.melody-app h2 { margin: 0 0 10px; font-size: 17px; }
+.melody-record-row, .melody-actions, .melody-timing { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.melody-app button { min-height: 44px; padding: 6px 13px; border: 1px solid #cbd8cf; border-radius: 9px; background: var(--panel); color: var(--green); font: 700 14px var(--font); cursor: pointer; }
+.melody-app button:hover:not(:disabled) { background: #edf2ee; }
+.melody-app button:disabled { opacity: .48; cursor: default; }
+.melody-app .melody-primary { border-color: var(--green); background: var(--green); color: white; }
+.melody-app .melody-primary:hover:not(:disabled) { background: #173f35; }
+.melody-app .melody-primary.is-recording { border-color: #edb299; background: #fff0e9; color: #953b21; }
+.melody-app :focus-visible { outline: 2px solid #a64728; outline-offset: 2px; }
+.melody-meter { display: grid; min-width: 64px; gap: 2px; }
+.melody-meter span { font-size: 12px; color: var(--dim); }
+.melody-meter time, .melody-meter strong { font-variant-numeric: tabular-nums; font-weight: 750; }
+.melody-status { margin: 12px 0 0; color: var(--dim); font-size: 14px; line-height: 1.55; }
+.melody-result-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.melody-result-head h2, .melody-result-head .melody-status { margin: 0; }
+#timeline { display: block; width: 100%; height: 148px; background: #f4f6ef; border: 1px solid var(--line); border-radius: 9px; }
+.melody-timing { margin: 12px 0; font-size: 14px; }
+.melody-timing label { display: inline-flex; align-items: center; gap: 6px; }
+.melody-timing input[type="number"] { max-width: 74px; min-height: 40px; padding: 4px 7px; border: 1px solid #cbd8cf; border-radius: 8px; background: var(--panel); color: var(--ink); font: inherit; }
+.melody-notes { max-height: min(460px, 60vh); overflow: auto; }
+.melody-notes table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; font-variant-numeric: tabular-nums; }
+.melody-notes th, .melody-notes td { padding: 4px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.melody-notes th { position: sticky; top: 0; padding-block: 10px; }
+.melody-notes th:last-child { min-width: 132px; }
+.melody-note-actions { display: flex; gap: 3px; }
+.melody-note-actions button { min-width: 42px; padding: 4px 6px; }
+.melody-note-actions button:last-child { color: #953b21; }
+.melody-notes tr[data-playing] { background: #edf2ee; }
+@media (max-width: 460px) {
+  .melody-record-row { gap: 10px; }
+  .melody-notes th, .melody-notes td { padding-inline: 3px; }
+  .melody-notes th:last-child { min-width: 120px; }
+  .melody-note-actions button { min-width: 38px; }
+}

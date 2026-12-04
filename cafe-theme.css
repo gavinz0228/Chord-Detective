@@ -553,3 +553,20 @@ input[type="range"], input[type="checkbox"] { accent-color: #235448; }
 .cafe-discovery a:hover { text-decoration: underline; }
 .cafe-discovery a:focus-visible { outline: 2px solid #235448; outline-offset: 4px; border-radius: 3px; }
 .cafe-discovery span { color: var(--dim); }
+
+@media (min-width: 1040px) {
+  .tabs.melody-tool-nav, .mode-nav.melody-tool-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (min-width: 641px) and (max-width: 1039px) {
+  .tabs.melody-tool-nav, .mode-nav.melody-tool-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Listen to the recording and detected chords on the same timeline. */
+.chord-playback-mixer{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;padding:14px 20px;border-top:1px solid var(--bdr,#e5e0d6);font-size:13px;color:var(--ink,#244e42)}
+.chord-playback-toggle{display:inline-flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;white-space:nowrap}
+.chord-playback-toggle input{width:17px;height:17px;accent-color:#235448}
+.chord-playback-volume{display:flex;align-items:center;gap:9px;min-width:0}
+.chord-playback-volume input{width:100px;min-width:60px;accent-color:#235448;cursor:pointer}
+.chord-playback-volume output{min-width:36px;text-align:right;font-variant-numeric:tabular-nums;color:#77766d}
+.chord-playback-mixer small{flex-basis:100%;color:#77766d;line-height:1.5}
+@media(max-width:600px){.chord-playback-mixer{gap:12px;padding:14px}.chord-playback-toggle{width:100%}.chord-playback-volume{flex:1 1 180px}.chord-playback-volume input{flex:1;max-width:180px}}

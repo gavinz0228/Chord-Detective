@@ -1,10 +1,10 @@
 {
   "name": "chord-detective",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Browser-based chord detection, source separation, audio transposition, and humming-to-MIDI tools.",
   "scripts": {
-    "test": "node test-tool-flow.mjs && node test-tool-core.mjs"
+    "test": "node test-tool-flow.mjs && node test-tool-core.mjs && node test-melody-core.mjs && node test-chord-playback.mjs",
+    "dev": "python3 server.py"
   },
   "repository": {
     "type": "git",
@@ -12,7 +12,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "Apache-2.0",
   "bugs": {
     "url": "https://github.com/gavinz0228/Chord-Detective/issues"
   },
