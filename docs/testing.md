@@ -16,11 +16,15 @@ The suites use Node, VM contexts and fake IndexedDB. They do not require a Cloud
 | Suite | What it checks |
 | --- | --- |
 | `test-tool-flow.mjs` | Inline script syntax, preparation/retry flow, separation confirmation/busy guards, default mode and language behavior |
-| `test-tool-core.mjs` | Task cancellation, chord parsing/transposition, segment validation, safe exports, IndexedDB migration/history and failure cleanup |
+| `test-tool-core.mjs` | Task cancellation, chord parsing/transposition, complete-chord bulk replacement and metadata preservation, segment validation, safe exports, IndexedDB migration/history and failure cleanup |
 | `test-melody-core.mjs` | Pitch detection on synthetic frames, silence, repeated notes/rests, optional quantization and MIDI timing |
 | `test-chord-playback.mjs` | Voicings/slash bass, clock scheduling, gaps, seeks, independent volume/mute, timeline changes and actual page transport functions under resume races |
 
 Run a suite individually with `node test-chord-playback.mjs` or the corresponding filename. The playback tests mock audio nodes; they verify scheduling/control behavior rather than listening quality. There is no committed end-to-end browser automation suite or real-model accuracy benchmark in `npm test`.
+
+## Bulk editing checks
+
+In either chord recognition tool, edit a repeated chord and verify the replacement count includes filtered-out results. Replace it, check every matching segment while related chords (such as C, C7, Cm7 and slash basses) stay distinct, and undo once. Check invalid/unchanged chord input disables bulk replacement, times and match scores stay intact, and editing becomes available when analysis finishes.
 
 ## Browser smoke tests
 

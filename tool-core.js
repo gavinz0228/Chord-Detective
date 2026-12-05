@@ -28,6 +28,16 @@
     if ((index > 0 && start < segments[index - 1].end - .001) ||
         (index + 1 < segments.length && end > segments[index + 1].start + .001)) throw Error('overlapTime');
   }
+  function replaceChordMatches(segments, source, replacement) {
+    const key = transposeChordName(source);
+    let count = 0;
+    const rows = segments.map(segment => {
+      if (transposeChordName(segment.chord) !== key) return segment;
+      count++;
+      return { ...segment, chord: { ...segment.chord, ...replacement }, edited: true };
+    });
+    return { segments: rows, count };
+  }
   const LIMIT_BYTES = 64 * 1024 * 1024;
   function validateFile(file) { if (!file.size || file.size > LIMIT_BYTES) throw Error('fileTooLarge'); }
   function validateDuration(duration, separation = false) {
@@ -92,5 +102,5 @@
       clear: () => transaction(['songs', 'songMeta'], 'readwrite', tx => { for (const s of ['songs', 'songMeta']) tx.objectStore(s).clear(); })
     };
   }
-  root.ToolCore = { createTasks, parseChord, chordName, transposeChordName, validateSegment, validateFile, validateDuration, exportData, createStorage };
+  root.ToolCore = { createTasks, parseChord, chordName, transposeChordName, replaceChordMatches, validateSegment, validateFile, validateDuration, exportData, createStorage };
 })(globalThis);

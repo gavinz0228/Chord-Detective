@@ -33,7 +33,9 @@ The recognition-page transpose buttons change the displayed and synthesized chor
 
 Edit chords in the original key, for example `C`, `Am7` or `D/F#`. Segment times are seconds within the recording and cannot overlap adjacent segments.
 
-The editor supports applying a correction, deleting a segment, merging the following segment into the selected one while keeping the selected chord, and undoing recent edits. Undo is limited to the latest 20 committed edits and is reset when another result set is loaded. Match scores remain the original algorithm scores after editing.
+The editor supports applying a correction, deleting a segment, merging the following segment into the selected one while keeping the selected chord, and undoing recent edits. To correct a repeated chord, enter its replacement and choose **Replace all** in the edit dialog. The button shows the number of matching chords across the full result set, including hidden rows. Every segment keeps its original timing; time-field changes apply only through the single-segment Apply button. A bulk replacement is one undo step. Matching includes enharmonic root and bass spellings but keeps chord qualities and slash basses distinct.
+
+Undo is limited to the latest 20 committed edits and is reset when another result set is loaded. Match scores remain the original algorithm scores after editing.
 
 Exports contain all segments, including rows hidden by the match-score filter. Chord exports use the original key, not the temporary listening/display transposition. The [architecture guide](architecture.md#export-contract) describes the fields.
 

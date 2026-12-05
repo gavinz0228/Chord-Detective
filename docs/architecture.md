@@ -43,7 +43,7 @@ The recognition page uses segments such as:
 
 The separation page uses `start`/`end` instead of `st`/`en`, plus analysis fields such as `chroma` and `pitch`. `root` is a pitch class, C = 0 through B = 11. The suffix describes quality/extensions and can include a slash bass. `confidence` is an algorithm/template match score, not a calibrated probability.
 
-The editor's adapter normalizes page results to `start`/`end`. It validates recording bounds and adjacent-segment overlap before committing. Manual changes are marked `edited`; the original match score is retained. Keep engine-specific fields when mapping results back to the page.
+The editor's adapter normalizes page results to `start`/`end`. It validates recording bounds and adjacent-segment overlap before committing. Manual changes are marked `edited`; the original match score is retained. Bulk replacements match normalized complete chord names across all results, preserve timing and per-segment metadata, and commit one undo entry. Keep engine-specific fields when mapping results back to the page.
 
 ## Export contract
 

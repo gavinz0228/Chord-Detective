@@ -518,6 +518,11 @@ tr:hover .chord, tr:hover .chord-tag {
 .segment-dialog label { display: grid; gap: 6px; margin: 14px 0; font-size: 13px; font-weight: 600; }
 .segment-dialog input { width: 100%; min-height: 42px; border: 1px solid #b5c6ba; border-radius: 10px; padding: 8px 10px; background: white; color: #243d34; font: inherit; }
 .segment-error { color: #b74725; }
+.segment-bulk { padding: 14px 0; margin: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.segment-bulk button { width: 100%; min-height: 42px; border: 1px solid #235448; border-radius: 10px; padding: 8px 12px; background: #e8f1eb; color: #235448; font: 600 14px var(--font); cursor: pointer; }
+.segment-bulk button:hover:not(:disabled) { background: #d6e8dc; }
+.segment-bulk button:disabled { opacity: .45; cursor: not-allowed; }
+.segment-dialog .segment-bulk-hint { margin-bottom: 0; color: #53665d; }
 .segment-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .edited-badge { display: block; color: #d9552b; font-size: 10px; }
 .segment-edit { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; margin: 0 0 0 8px; padding: 4px 8px; min-height: 28px; font-size: 12px; white-space: nowrap; background: #f2f6f2; border-color: #c5d7ca; }

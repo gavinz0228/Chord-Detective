@@ -25,6 +25,25 @@ const slashExport=JSON.parse(core.exportData([{start:0,end:1,chord:slashChord}],
 assert.equal(slashExport.segments[0].chord,'C/G');
 assert.throws(() => core.parseChord('<img src=x>'), /invalidChord/);
 assert.throws(() => core.parseChord('=SUM(1)'), /invalidChord/);
+// Whole-chord replacement includes hidden rows and enharmonic spellings without
+// changing timings, scores or engine metadata, or matching unrelated qualities.
+const bulkRows = ['C#7/E#', 'Db7/F', 'C#7', 'C#m7/E#', 'C#M7/E#', 'C#7/G#'].map((name, i) => ({
+  start: i + .12345, end: i + .98765, chord: { ...core.parseChord(name), confidence: i / 10 }, pcs: [i],
+}));
+const beforeBulk = JSON.stringify(bulkRows);
+const bulkResult = core.replaceChordMatches(bulkRows, bulkRows[0].chord, core.parseChord('D7/F#'));
+assert.equal(bulkResult.count, 2);
+assert.equal(JSON.stringify(bulkRows), beforeBulk, 'Bulk replacement must not mutate existing results or undo snapshots');
+assert.deepEqual(Array.from(bulkResult.segments, row => core.chordName(row.chord)), ['D7/F#', 'D7/F#', 'C#7', 'C#m7/E#', 'C#M7/E#', 'C#7/G#']);
+for (let i = 0; i < bulkRows.length; i++) {
+  const row = bulkResult.segments[i];
+  assert.equal(row.start, bulkRows[i].start); assert.equal(row.end, bulkRows[i].end);
+  assert.equal(row.chord.confidence, bulkRows[i].chord.confidence);
+  assert.deepEqual(row.pcs, bulkRows[i].pcs);
+  assert.equal(!!row.edited, i < 2);
+}
+assert.equal(core.replaceChordMatches(bulkRows, core.parseChord('C'), core.parseChord('G')).count, 0);
+assert.equal(core.replaceChordMatches([], core.parseChord('C'), core.parseChord('G')).count, 0);
 assert.throws(() => core.validateFile({ size: 65 * 1024 * 1024 }), /fileTooLarge/);
 assert.throws(() => core.validateDuration(301, true), /separationTooLong/);
 assert.throws(() => core.validateDuration(901), /audioTooLong/);
