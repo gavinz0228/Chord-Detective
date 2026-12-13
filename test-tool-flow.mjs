@@ -168,3 +168,13 @@ for (const file of ['index.html', 'index_demucs.html', 'transpose.html']) {
   assert.notEqual(env.window.ChordI18n.t('pageTitle'), 'pageTitle');
 }
 console.log('PASS: script syntax, automatic preparation/retry, separation consent/retry/busy guard, original audio, default mode, shared copy');
+
+assert.match(separation,/executionProviders: \['wasm'\]/);
+const valid = vm.runInNewContext('('+separation.slice(separation.indexOf('function validSeparation'),separation.indexOf('async function runSeparation'))+')');
+const tracks = Object.fromEntries(['drums','bass','other','vocals'].map(k=>[k,{left:[.1,.1],right:[-.1,-.1]}]));
+const check=()=>valid(tracks,[.4,.4],[-.4,-.4]);
+assert.equal(check(),true);
+for (const corrupt of [[NaN,0],[4,-6],[]]) {
+  tracks.other.right=corrupt;
+  assert.equal(check(),false);
+}

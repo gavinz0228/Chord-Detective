@@ -484,7 +484,9 @@
     return {p:p.map(x=>Math.sqrt(x/max)),bass:base ? Math.round(69+12*Math.log2(base.freq/440))%12 : null};
   }
 
-  async function fromAudio(mono,sr,bassTrack,current,progress) {
+  async function fromAudio(mono,sr,bassTrack,current,progress,notes=[]) {
+    const ordered=notes.slice().sort((a,b)=>a.st-b.st);
+    let cursor=0, active=[];
     const hop=.15, frames=[], attacks=[], duration=mono.length/sr;
     const width=2**Math.round(Math.log2(.4*sr));
     let last=zeros();
@@ -497,6 +499,22 @@
       const center=Math.round((st+en)*sr/2);
       const slice=audio=>audio.subarray(Math.max(0,center-width/2),center+width/2);
       const {p,bass}=spectrum(slice(mono),sr);
+      // Pool sustained piano/guitar notes across nearby plucks. Keep some
+      // FFT evidence when the transcription misses a quiet chord tone.
+      if (ordered.length) {
+        const t=(st+en)/2, weights=zeros();
+        while(cursor<ordered.length && ordered[cursor].st<t+.42) active.push(ordered[cursor++]);
+        active=active.filter(n=>n.st+n.dur>t-.42);
+        for (const n of active) {
+          const overlap=Math.min(t+.42,n.st+n.dur)-Math.max(t-.42,n.st);
+          weights[n.pm%12]+=overlap*n.amp;
+        }
+        const peak=Math.max(...weights);
+        if (peak>.06 && Math.max(...p)>0) {
+          const blend=weights.filter(v=>v>.15*peak).length>=2 ? .58 : .2;
+          for(let pc=0;pc<12;pc++) p[pc]=(1-blend)*p[pc]+blend*Math.sqrt(weights[pc]/peak);
+        }
+      }
       const low=bassTrack ? spectrum(slice(bassTrack),sr).bass : null;
       if (low!=null) p[low]=Math.max(p[low],.82);
       if (p.reduce((s,x,i)=>s+Math.max(0,x-last[i]),0)>.85) attacks.push(st);
@@ -525,4 +543,47 @@
     if (sidePower<=midPower*.0001) out.set(left);
   }
   root.Harmony={tones,songKey,live,spectrum,fromNotes,fromAudio,reduceCenter,beatGrid};
+})(globalThis);
+
+// Shared by file recognition and the accompaniment stem.
+(function(root){
+const SR=22050,MO=21;
+function gm(a){return a.reduce((p,r)=>Math.max(p,...r),0)}
+function msd(a){let s=0,q=0,n=0;for(const r of a)for(const v of r){s+=v;q+=v*v;n++}return[s/n,Math.sqrt((1/(n-1))*(q-(s*s)/n))]}
+function wg(a,t){const x=[],y=[];for(let i=0;i<a.length;i++)for(let j=0;j<a[i].length;j++)if(a[i][j]>t){x.push(i);y.push(j)}return[x,y]}
+function arm(a,o=1){const r=[];for(let c=0;c<a[0].length;c++)for(let ro=0;ro<a.length;ro++){let ok=true;for(let rr=Math.max(0,ro-o);ok&&rr<=Math.min(a.length-1,ro+o);rr++)if(rr!==ro)ok=ok&&a[ro][c]>a[rr][c];if(ok)r.push([ro,c])}return r}
+function m3(a){const m=a[0].map(r=>[...r]);for(let x=1;x<a.length;x++)for(let y=0;y<m.length;y++)for(let z=0;z<m[0].length;z++)m[y][z]=Math.min(m[y][z],a[x][y][z]);return m}
+function x3(a){const m=a[0].map(r=>[...r]);for(let x=1;x<a.length;x++)for(let y=0;y<m.length;y++)for(let z=0;z<m[0].length;z++)m[y][z]=Math.max(m[y][z],a[x][y][z]);return m}
+function otnp(fr,on,ot=.5,ft=.3,mnl=5,io=true){const[mu,sd]=msd(fr);const ift=ft!==null?ft:mu+sd;let io2=on;
+  if(io){const d=[1,2].map(n=>{const p=Array(n).fill(null).map(()=>Array(fr[0].length).fill(0)).concat(fr);return p.slice(n).map((r,i)=>r.map((v,c)=>v-p.slice(0,-n)[i][c]))});
+    let fd=m3(d).map(r=>r.map(v=>Math.max(v,0)));fd=fd.map((r,i)=>i<2?r.fill(0):r);const om=gm(on),fdm=gm(fd)||1;fd=fd.map(r=>r.map(v=>(om*v)/fdm));io2=x3([on,fd])}
+  const pm=io2.map(o=>o.map(()=>0));arm(io2).forEach(([r,c])=>{pm[r][c]=io2[r][c]});const[ns,fi]=wg(pm,ot);ns.reverse();fi.reverse();
+  const re=fr.map(f=>[...f]);const ne=[];ns.forEach(s=>{const fc=fi.shift();if(s>=fr.length-1)return;let i=s+1,k=0;while(i<fr.length-1&&k<11){if(re[i][fc]<ift)k++;else k=0;i++}i-=k;if(i-s<=mnl)return;
+    for(let j=s;j<i;j++){re[j][fc]=0;if(fc<87)re[j][fc+1]=0;if(fc>0)re[j][fc-1]=0}ne.push({sf:s,df:i-s,pm:fc+MO,amp:fr.slice(s,i).reduce((a,r)=>a+r[fc],0)/(i-s)})});
+  while(gm(re)>ift){let br=0,bc=0,bv=0;for(let r=0;r<re.length;r++)for(let c=0;c<re[r].length;c++)if(re[r][c]>bv){bv=re[r][c];br=r;bc=c}re[br][bc]=0;
+    let i=br+1,k=0;while(i<fr.length-1&&k<11){if(re[i][bc]<ift)k++;else k=0;re[i][bc]=0;if(bc<87)re[i][bc+1]=0;if(bc>0)re[i][bc-1]=0;i++}const ie=i-1-k;i=br-1;k=0;
+    while(i>0&&k<11){if(re[i][bc]<ift)k++;else k=0;re[i][bc]=0;if(bc<87)re[i][bc+1]=0;if(bc>0)re[i][bc-1]=0;i--}const is=i+1+k;if(is<0||ie>=fr.length||ie-is<=mnl)continue;
+    ne.push({sf:is,df:ie-is,pm:bc+MO,amp:fr.slice(is,ie).reduce((a,r)=>a+r[bc],0)/(ie-is)})}return ne}
+function mft(f){return(f*256)/SR}
+function ntt(n){return n.map(n=>{const s=mft(n.sf);return{...n,st:s,dur:mft(n.sf+n.df)-s}})}
+
+async function extract(model,mono,sampleRate,current,progress){
+  const oc=new OfflineAudioContext(1,Math.ceil(mono.length*SR/sampleRate),SR);
+  const src=oc.createBufferSource();const b=oc.createBuffer(1,mono.length,sampleRate);b.getChannelData(0).set(mono);src.buffer=b;src.connect(oc.destination);src.start();
+  const a22=(await oc.startRendering()).getChannelData(0);if(!current())return;
+  // The model discards 15 frames at each edge, including the final chunk.
+  const AW=SR*2-256,OL=30*256,HS=AW-OL,pl=OL+a22.length;const pad=new Float32Array(pl);pad.set(a22,Math.floor(OL/2));
+  const nF=Math.max(1,Math.ceil((pl-AW)/HS)+1);const allN=[];
+  for(let i=0;i<nF;i++){const st=i*HS,en=st+AW;const fr=pad.slice(st,Math.min(en,pl));if(fr.length<512)break;
+    if(!current())return;
+    const inp=new Float32Array(AW);inp.set(fr.subarray(0,Math.min(AW,fr.length)));
+    const tensors=tf.tidy(()=>{const tensor=tf.tensor(inp,[1,AW,1]);const res=model.execute(tensor,["Identity_1","Identity_2","Identity"]),no=15;
+      return [res[0].slice([0,no,0],[-1,res[0].shape[1]-2*no,-1]).reshape([-1,res[0].shape[2]]),res[1].slice([0,no,0],[-1,res[1].shape[1]-2*no,-1]).reshape([-1,res[1].shape[2]])]});
+    let fA,oA;try{[fA,oA]=await Promise.all(tensors.map(tensor=>tensor.array()))}finally{tf.dispose(tensors)}
+    if(!current())return;
+    const ns=otnp(fA,oA,.5,.3,5,true),off=i*(HS/256);ns.forEach(n=>n.sf+=off);allN.push(...ns);
+    const pct=Math.round((i/nF)*100);progress(pct);await new Promise(resolve=>setTimeout(resolve,0))}
+  return ntt(allN);
+}
+root.PitchReader={extract,url:"https://cdn.jsdelivr.net/npm/@spotify/basic-pitch/model/model.json"};
 })(globalThis);

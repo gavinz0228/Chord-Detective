@@ -123,6 +123,8 @@ const ctx = vm.createContext({
   mixMono: () => new Float32Array(48000), OfflineAudioContext: AudioFixture, SR: 22050,
   renderRes() {}, drawWaveform() {}, async persistSong() { saved++; }, console: { error() {} }
 });
+ctx.setTimeout=setTimeout;
+vm.runInContext(fs.readFileSync(new URL('chord-playback.js',import.meta.url),'utf8'),ctx);
 vm.runInContext(source, ctx);
 const staleAnalysis = vm.runInContext('analyzeFile()', ctx);
 guard.next(); S.buf = bufferB; S.res = [{ belongsTo: 'B' }];

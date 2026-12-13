@@ -64,3 +64,8 @@ reduceCenter(left,right,out,sr);
 const gain=input=>out.reduce((s,x,i)=>s+x*input[i],0)/input.reduce((s,x)=>s+x*x,0);
 assert.ok(gain(side)>.95 && gain(center)<.25 && gain(low)>.55);
 console.log('PASS: extended chords, bass changes, rapid changes, picking, rests, key, beat, confidence, FFT, stems and mono fallback');
+
+// Fusion must preserve a real inversion and fall back when no notes are detected.
+const fused=await fromAudio(original,sr,tone([82.41]),()=>true,async()=>{},block([48,55,64],0,1));
+assert.deepEqual(names(fused),['C/E']);
+assert.deepEqual(await fromAudio(original,sr,null,()=>false,async()=>{},block([48,55,64])),[]);

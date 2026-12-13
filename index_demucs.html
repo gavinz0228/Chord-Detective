@@ -360,7 +360,7 @@ main { grid-template-columns: 360px minmax(0,1fr); gap: 16px; }
           <div class="metric"><span data-i18n="pitchName">主音名</span><strong id="nowNote">-</strong></div>
           <div class="metric"><span data-i18n="keySense">调性感</span><strong id="keyGuess">-</strong></div>
         </div>
-        <p class="disclaimer" data-i18n="disclaimer">首次使用需下载约 172MB 模型，之后由浏览器缓存。WebGPU 约 30-60 秒/首；CPU WASM 约 3-8 分钟。分离完成后默认分析其他乐器；点击鼓组、贝斯或人声会清空当前结果，并改用所选音轨重新识别。</p>
+        <p class="disclaimer" data-i18n="disclaimer">首次使用需下载约 172MB 模型，之后由浏览器缓存。使用本机 CPU 分离，可能需要几分钟。分离完成后默认分析其他乐器；点击鼓组、贝斯或人声会清空当前结果，并改用所选音轨重新识别。</p>
       </div>
     </aside>
 
@@ -407,10 +407,10 @@ main { grid-template-columns: 360px minmax(0,1fr); gap: 16px; }
 }
 </script>
 
-<script src="i18n.js?v=20261205-replace-all"></script>
+<script src="i18n.js?v=20261213-stems"></script>
 <script src="tool-core.js?v=20261205-replace-all"></script>
 <script src="result-editor.js?v=20261205-replace-all"></script>
-<script src="chord-playback.js?v=20261213-harmony"></script>
+<script src="chord-playback.js?v=20261213-stems"></script>
 <script type="module">
 // ============================================================
 // Imports
@@ -420,39 +420,39 @@ import { DemucsProcessor, CONSTANTS } from 'demucs-web';
 
 ChordI18n.register({
   en: {
-    review:"Review",
+    invalidStems:"Separated tracks failed the audio check. Please retry.",pitchStage:"Analyzing accompaniment notes",pitchFallback:"Basic Pitch unavailable. Used spectrum analysis.",review:"Review",
     pageTitle:"ChordDetective · AI Stem Separation", backHomeLabel:"Back to ChordDetective home", pageHeading:"AI Stem Separation", subhead:"Separate a full song into independent stems, then detect chords from the stem you choose. Powered by Meta HTDemucs and ONNX Runtime Web.", languageLabel:"Language", home:"← Home",
     modeNavLabel:"Audio tools", microphone:"Microphone", micNote:"Live detection · Default", quickFile:"Quick file analysis", fileNote:"Direct analysis · Low resources", stemSeparation:"AI stem separation", currentMode:"Demucs · Current mode", audioTranspose:"Audio transposer", transposeNote:"Convert · Download WAV",
     comparisonLabel:"Comparison of quick analysis and Demucs stem separation", modeComparison:"Mode comparison", howToChoose:"Which mode should I use?", mainQuickMode:"Main quick mode", directAnalysis:"Direct analysis", quickDescription:"Use live microphone detection or upload a song. Basic Pitch and FFT analyze the full mix directly. Quick vocal reduction only applies stereo center cancellation and does not create separate stems. The 725KB model starts faster.",
     currentDemucsPage:"Current Demucs page", separateFirst:"Separate first", demucsDescription:"Uploaded files only. The 172MB HTDemucs model separates drums, bass, other instruments, and vocals before detecting chords from your selected stem. Other instruments is selected by default. It uses more time and memory, but usually produces a cleaner signal for complex mixes.", modeTip:"Use the main page for live playing, instant feedback, or a quick song scan. Use this page when vocals or drums mask the harmony, or when you need a specific stem.",
     uploadStep:"1. Upload audio", chooseAudio:"Choose or drop audio", notLoaded:"Not loaded", uploadToStart:"Upload a song to begin", loadStep:"2. Load AI model", loadDemucs:"Download and load Demucs model (172MB)", separatedTracks:"Separated stems", playPause:"Play/Pause",
-    currentChord:"Current chord", pitchName:"Pitch", keySense:"Key", disclaimer:"The first use downloads about 172MB, then the browser caches the model. WebGPU takes about 30–60 seconds per song; CPU WASM about 3–8 minutes. Other instruments is analyzed by default. Choosing drums, bass, or vocals clears the current result and detects again from that stem.",
+    currentChord:"Current chord", pitchName:"Pitch", keySense:"Key", disclaimer:"The first use downloads about 172MB, then the browser caches the model. Separation runs locally on your CPU and may take several minutes. Other instruments is analyzed by default. Choosing drums, bass, or vocals clears the current result and detects again from that stem.",
     currentTrack:"Current analysis stem", localProcessing:"Local processing", waveform:"Waveform", playPosition:"Play position", chordSegments:"Chord segments", results:"Detection results", time:"Time", chord:"Chord", bass:"Bass", possibleNotes:"Possible notes", confidence:"Confidence", emptyWorkflow:"Upload audio → load model → separate stems + detect chords",
     statusWaiting:"Waiting", downloadingModel:"Downloading model...", connecting:"Connecting to Hugging Face...", downloadProgress:"Downloading {pct}%", separationProgress:"Separating {pct}%", modelLoaded:"Model loaded ✓", autoSeparating:"Separating automatically...", readyUpload:"Ready. Upload a song to separate it", statusModelReady:"Model ready", retryLoad:"Load failed. Retry", error:"Error: {message}", statusModelLoadFailed:"Model load failed",
     waitingSeparation:"Waiting for stem separation", statusDecoding:"Decoding", statusAutoSeparating:"Separating automatically", statusLoadedLoadModel:"Loaded (load the model next)", aiSeparating:"AI separation in progress...", statusAiSeparating:"AI separation in progress", resampling:"Resampling to 44100Hz...", demucsInference:"Demucs inference... (may take 1–5 minutes)",
     trackDrums:"🥁 Drums", trackBass:"🎸 Bass", trackOther:"🎹 Other instruments", trackVocals:"🎤 Vocals", analyzeChord:"→ Detect chords", separationComplete:"Separation complete → detecting chords...", statusSeparationComplete:"Separated → detecting", statusSeparationFailed:"Separation failed", selectedAnalyzing:"Selected: {track} → analyzing", statusAnalyzing:"Analyzing", analysisProgress:"Analyzing {pct}%", statusComplete:"Detection complete", major:"major", minor:"minor", segments:"{count} segments", filteredSegments:"{shown} / {total} segments", waveformPlaceholder:"Audio waveform will appear here", initialTrack:"Waiting for upload and separation"
   },
   "zh-CN": {
-    review:"建议复核",
+    invalidStems:"分轨音频异常，已停止播放。请重新分离。",pitchStage:"正在提取伴奏音符",pitchFallback:"Basic Pitch 不可用，已使用频谱识别。",review:"建议复核",
     pageTitle:"ChordDetective + Demucs / 和弦侦查员", backHomeLabel:"返回 ChordDetective 主页", pageHeading:"AI 音轨分离", subhead:"当前页会先把完整歌曲分离成独立音轨，再从你选择的音轨识别和弦。基于 Meta HTDemucs + ONNX Runtime Web。", languageLabel:"语言", home:"← 主页",
     modeNavLabel:"音频工具", microphone:"麦克风", micNote:"实时识别 · 默认", quickFile:"快速文件分析", fileNote:"直接分析 · 低资源", stemSeparation:"AI 音轨分离", currentMode:"Demucs · 当前模式", audioTranspose:"音频转调", transposeNote:"转换 · 下载 WAV",
     comparisonLabel:"主页快速模式与 Demucs 音轨分离模式对比", modeComparison:"模式对比", howToChoose:"两种模式怎么选", mainQuickMode:"主页快速模式", directAnalysis:"直接分析", quickDescription:"支持麦克风实时识别或上传歌曲。Basic Pitch / FFT 直接分析完整混音；“快速降低人声”仅做立体声中置抵消，不会生成独立音轨。模型约 725KB，启动更快。",
     currentDemucsPage:"当前 Demucs 页面", separateFirst:"先分离", demucsDescription:"仅分析上传文件。先用 172MB HTDemucs 分离鼓组、贝斯、其他乐器和人声，再从当前选择的音轨识别；默认使用“其他乐器”。更耗时和内存，但复杂混音通常更干净。", modeTip:"弹奏乐器、需要实时反馈或快速扫歌，请用主页；人声和鼓声遮盖和声、需要指定音轨时，再使用当前页面。",
     uploadStep:"1. 上传音频", chooseAudio:"选择或拖入音频", notLoaded:"未载入", uploadToStart:"上传一首歌曲开始", loadStep:"2. 加载 AI 模型", loadDemucs:"下载并加载 Demucs 模型 (172MB)", separatedTracks:"分离音轨", playPause:"播放/暂停",
-    currentChord:"当前和弦", pitchName:"主音名", keySense:"调性感", disclaimer:"首次使用需下载约 172MB 模型，之后由浏览器缓存。WebGPU 约 30-60 秒/首；CPU WASM 约 3-8 分钟。分离完成后默认分析其他乐器；点击鼓组、贝斯或人声会清空当前结果，并改用所选音轨重新识别。",
+    currentChord:"当前和弦", pitchName:"主音名", keySense:"调性感", disclaimer:"首次使用需下载约 172MB 模型，之后由浏览器缓存。使用本机 CPU 分离，可能需要几分钟。分离完成后默认分析其他乐器；点击鼓组、贝斯或人声会清空当前结果，并改用所选音轨重新识别。",
     currentTrack:"当前分析音轨", localProcessing:"本地处理", waveform:"波形", playPosition:"播放位置", chordSegments:"和弦段落", results:"识别结果", time:"时间", chord:"和弦", bass:"低音", possibleNotes:"可能音", confidence:"可信度", emptyWorkflow:"上传音频 → 加载模型 → 自动分离 + 分析和弦",
     statusWaiting:"等待操作", downloadingModel:"正在下载模型...", connecting:"连接 HuggingFace...", downloadProgress:"下载中 {pct}%", separationProgress:"分离中 {pct}%", modelLoaded:"模型已加载 ✓", autoSeparating:"正在自动分离...", readyUpload:"就绪，上传歌曲即可自动分离", statusModelReady:"模型就绪", retryLoad:"加载失败，重试", error:"错误: {message}", statusModelLoadFailed:"模型加载失败",
     waitingSeparation:"等待音轨分离", statusDecoding:"解码中", statusAutoSeparating:"自动分离中", statusLoadedLoadModel:"已载入（请先加载模型）", aiSeparating:"AI 分离中...", statusAiSeparating:"AI 分离中", resampling:"重采样到 44100Hz...", demucsInference:"Demucs 推理中... (可能需要 1-5 分钟)",
     trackDrums:"🥁 鼓组", trackBass:"🎸 贝斯", trackOther:"🎹 其他乐器", trackVocals:"🎤 人声", analyzeChord:"→ 分析和弦", separationComplete:"分离完成 → 自动分析和弦...", statusSeparationComplete:"分离完成 → 自动分析", statusSeparationFailed:"分离失败", selectedAnalyzing:"已选: {track} → 分析中", statusAnalyzing:"分析中", analysisProgress:"分析 {pct}%", statusComplete:"识别完成", major:"大调", minor:"小调", segments:"{count} 段", filteredSegments:"{shown} / {total} 段", waveformPlaceholder:"音频波形会显示在这里", initialTrack:"等待上传与分离"
   },
   "zh-TW": {
-    review:"建議複核",
+    invalidStems:"分軌音訊異常，已停止播放。請重新分離。",pitchStage:"正在提取伴奏音符",pitchFallback:"Basic Pitch 不可用，已使用頻譜識別。",review:"建議複核",
     pageTitle:"ChordDetective + Demucs / 和弦偵查員", backHomeLabel:"返回 ChordDetective 主頁", pageHeading:"AI 音軌分離", subhead:"當前頁會先把完整歌曲分離成獨立音軌，再從你選擇的音軌識別和弦。基於 Meta HTDemucs + ONNX Runtime Web。", languageLabel:"語言", home:"← 主頁",
     modeNavLabel:"音頻工具", microphone:"麥克風", micNote:"實時識別 · 默認", quickFile:"快速文件分析", fileNote:"直接分析 · 低資源", stemSeparation:"AI 音軌分離", currentMode:"Demucs · 當前模式", audioTranspose:"音頻轉調", transposeNote:"轉換 · 下載 WAV",
     comparisonLabel:"主頁快速模式與 Demucs 音軌分離模式對比", modeComparison:"模式對比", howToChoose:"兩種模式怎麼選", mainQuickMode:"主頁快速模式", directAnalysis:"直接分析", quickDescription:"支持麥克風實時識別或上傳歌曲。Basic Pitch / FFT 直接分析完整混音；“快速降低人聲”僅做立體聲中置抵消，不會生成獨立音軌。模型約 725KB，啟動更快。",
     currentDemucsPage:"當前 Demucs 頁面", separateFirst:"先分離", demucsDescription:"僅分析上傳文件。先用 172MB HTDemucs 分離鼓組、貝斯、其他樂器和人聲，再從當前選擇的音軌識別；默認使用“其他樂器”。更耗時和內存，但複雜混音通常更乾淨。", modeTip:"彈奏樂器、需要實時反饋或快速掃歌，請用主頁；人聲和鼓聲遮蓋和聲、需要指定音軌時，再使用當前頁面。",
     uploadStep:"1. 上傳音頻", chooseAudio:"選擇或拖入音頻", notLoaded:"未載入", uploadToStart:"上傳一首歌曲開始", loadStep:"2. 加載 AI 模型", loadDemucs:"下載並加載 Demucs 模型 (172MB)", separatedTracks:"分離音軌", playPause:"播放/暫停",
-    currentChord:"當前和弦", pitchName:"主音名", keySense:"調性感", disclaimer:"首次使用需下載約 172MB 模型，之後由瀏覽器緩存。WebGPU 約 30-60 秒/首；CPU WASM 約 3-8 分鐘。分離完成後默認分析其他樂器；點擊鼓組、貝斯或人聲會清空當前結果，並改用所選音軌重新識別。",
+    currentChord:"當前和弦", pitchName:"主音名", keySense:"調性感", disclaimer:"首次使用需下載約 172MB 模型，之後由瀏覽器緩存。使用本機 CPU 分離，可能需要幾分鐘。分離完成後默認分析其他樂器；點擊鼓組、貝斯或人聲會清空當前結果，並改用所選音軌重新識別。",
     currentTrack:"當前分析音軌", localProcessing:"本地處理", waveform:"波形", playPosition:"播放位置", chordSegments:"和弦段落", results:"識別結果", time:"時間", chord:"和弦", bass:"低音", possibleNotes:"可能音", confidence:"可信度", emptyWorkflow:"上傳音頻 → 加載模型 → 自動分離 + 分析和弦",
     statusWaiting:"等待操作", downloadingModel:"正在下載模型...", connecting:"連接 HuggingFace...", downloadProgress:"下載中 {pct}%", separationProgress:"分離中 {pct}%", modelLoaded:"模型已加載 ✓", autoSeparating:"正在自動分離...", readyUpload:"就緒，上傳歌曲即可自動分離", statusModelReady:"模型就緒", retryLoad:"加載失敗，重試", error:"錯誤: {message}", statusModelLoadFailed:"模型加載失敗",
     waitingSeparation:"等待音軌分離", statusDecoding:"解碼中", statusAutoSeparating:"自動分離中", statusLoadedLoadModel:"已載入（請先加載模型）", aiSeparating:"AI 分離中...", statusAiSeparating:"AI 分離中", resampling:"重採樣到 44100Hz...", demucsInference:"Demucs 推理中... (可能需要 1-5 分鐘)",
@@ -529,6 +529,8 @@ els.loadModelBtn.addEventListener('click', async () => {
     setProgress('connecting');
     state.processor = new DemucsProcessor({
       ort,
+      // WebGPU can return finite noise without throwing on this HTDemucs graph.
+      sessionOptions: { executionProviders: ['wasm'] },
       onProgress: (p) => {
         const pct = Math.round((p.progress ?? p) * 100);
         if (!state.modelLoaded) {
@@ -625,6 +627,25 @@ async function loadFile(file) {
 // ============================================================
 // Separation (called automatically after upload if model ready)
 // ============================================================
+function validSeparation(result,left,right) {
+  // A sum of all four stems should approximate the input on both channels.
+  // Check before playback or analysis, including non-finite ONNX output.
+  for (const channel of ['left','right']) {
+    const source=channel==='left'?left:right;
+    const tracks=['drums','bass','other','vocals'].map(k=>result?.[k]?.[channel]);
+    if (!source.length || tracks.some(x=>x?.length!==source.length)) return false;
+    const [drums,bass,other,vocals]=tracks;
+    let energy=0, residual=0;
+    for (let i=0;i<source.length;i++) {
+      const diff=source[i]-(drums[i]+bass[i]+other[i]+vocals[i]);
+      energy+=source[i]*source[i];
+      residual+=diff*diff;
+    }
+    if (!Number.isFinite(residual) || residual>Math.max(energy*.25,source.length*1e-8)) return false;
+  }
+  return true;
+}
+
 async function runSeparation() {
   const input = state.originalBuffer;
   if (!input || !state.processor) return;
@@ -661,21 +682,12 @@ async function runSeparation() {
 
     const result = await state.processor.separate(left, right);
 
-    // Normalize each track to consistent volume (target peak ~0.8)
-    for (const key of Object.keys(result)) {
-      const track = result[key];
-      let peak = 0;
-      for (let i = 0; i < track.left.length; i++) {
-        peak = Math.max(peak, Math.abs(track.left[i]), Math.abs(track.right[i]));
-      }
-      if (peak > 0.0001) {
-        const scale = 0.8 / peak;
-        for (let i = 0; i < track.left.length; i++) {
-          track.left[i] *= scale;
-          track.right[i] *= scale;
-        }
-      }
+    if (!validSeparation(result,left,right)) {
+      setProgress('invalidStems');
+      setStatus('invalidStems');
+      return;
     }
+    // Preserve relative levels. Individually normalizing quiet stems amplifies leakage.
     state.separatedTracks = result;
 
     // Build track UI
@@ -772,6 +784,31 @@ function mixToMono(buf) {
   return out;
 }
 
+// Load TensorFlow only for accompaniment analysis, after separation.
+let pitchModel;
+const stemNotes=new WeakMap();
+async function readAccompaniment(track,mono,sr,current) {
+  if(stemNotes.has(track)) return stemNotes.get(track);
+  setStatus('pitchStage');
+  if(!window.tf) {
+    await new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src='https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.21.0/dist/tf.min.js';
+      script.onload=resolve;
+      script.onerror=reject;
+      document.head.appendChild(script);
+    });
+  }
+  if(!current()) return [];
+  pitchModel ??= await window.tf.loadGraphModel(PitchReader.url);
+  if(!current()) return [];
+  const notes=await PitchReader.extract(pitchModel,mono,sr,current,pct=>{
+    setStatus('analysisProgress',{pct:Math.floor(pct*.7)});
+  });
+  if(notes && current()) stemNotes.set(track,notes);
+  return notes || [];
+}
+
 async function analyze() {
   if (!state.buffer) return;
   const token=analysisTasks.next(),buffer=state.buffer;
@@ -783,15 +820,27 @@ async function analyze() {
 
   const mono = mixToMono(state.buffer);
   const sr = state.buffer.sampleRate;
-  const bass=state.currentTrack==='other' ? state.separatedTracks?.bass?.left : null;
+  let notes=[], bass=null, fallback=false;
+  if(state.currentTrack==='other') {
+    const tracks=state.separatedTracks;
+    try {
+      notes=await readAccompaniment(tracks.other,mono,sr,current);
+    } catch(error) {
+      console.warn('Accompaniment transcription unavailable',error);
+      fallback=true;
+    }
+    if(!current()) return;
+    const {left,right}=tracks.bass;
+    bass=left.map((sample,i)=>(sample+right[i])*.5);
+  }
   const rows=await Harmony.fromAudio(mono,sr,bass,current,async pct=>{
-    setStatus('analysisProgress',{pct});
+    setStatus('analysisProgress',{pct:notes.length?70+Math.floor(.3*pct):pct});
     await nextFrame();
-  });
+  },notes);
   if(!current())return;
   state.results=rows;
   renderResults(); drawWaveform(); guessKey();
-  setStatus('statusComplete');
+  setStatus(fallback?'pitchFallback':'statusComplete');
 }
 
 function guessKey() {

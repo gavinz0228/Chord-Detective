@@ -105,7 +105,7 @@ for(const page of ['index.html','index_demucs.html']) {
   assert.equal(ctx.sources.length,before+1,page+' only the latest rapid seek starts');
   assert.equal(ctx.sources.at(-1).startArgs[1],3);
   stop();
-  assert.match(html,/chord-playback\.js\?v=20261213-harmony/);
+  assert.match(html,/chord-playback\.js\?v=20261213-stems/);
   assert.match(html,/chordPlayback\.refresh\(\)/);
 }
 console.log('PASS: chord/slash voicings, exact clock scheduling, seeks, gaps, mute/volume, live edits/transposition, bounded scheduling, cleanup and both real page transports including async resume races.');
