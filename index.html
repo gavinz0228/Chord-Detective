@@ -240,6 +240,7 @@ tbody tr.paused-row{background:rgba(167,139,250,.12);border-left-color:var(--pur
 .float-btn.playing{background:#261b18;border-color:rgba(240,108,91,.65);box-shadow:0 10px 34px rgba(0,0,0,.55),0 0 26px rgba(240,108,91,.2)}
 .float-btn svg{fill:var(--cyan);filter:drop-shadow(0 0 5px rgba(242,184,75,.34))}.float-btn.playing svg{fill:var(--magenta)}
 @media(max-width:600px){h1{font-size:42px}.app{width:min(100vw - 20px,1280px)}.hero{padding-bottom:18px}.hero-actions{width:100%}.hero-status{flex:1;min-width:0}.language-select{flex:none;width:118px;min-width:118px}}
+#reanalyze{width:auto;padding:0 12px;margin-left:auto;white-space:nowrap;font-size:12px}#reanalyze[hidden]{display:none}.vocal-tools{flex-wrap:wrap}.review-flag{display:inline-block;margin-left:.45em;padding:.12em .45em;border-radius:.4em;background:#ffe6b7;color:#763800;font-size:12px;font-weight:600}
 </style>
 <link rel="stylesheet" href="cafe-theme.css?v=20261205-replace-all">
 </head>
@@ -269,7 +270,7 @@ tbody tr.paused-row{background:rgba(167,139,250,.12);border-left-color:var(--pur
         <div class="saved-row"><select id="savedSongs"><option value="" data-i18n="songHistory">本地歌曲历史</option></select><button class="mini-btn" id="deleteSaved" type="button" data-i18n-title="deleteRecord" title="删除记录" disabled>×</button></div>
         <div class="storage-feedback"><span id="saveStatus" role="status" aria-live="polite"></span><button id="clearHistory" type="button" data-i18n="clearHistory">清空本地历史</button></div>
         <p class="tool-notice" data-i18n="fileLimits">支持最大 64MB、15 分钟以内的音频。</p>
-        <div class="vocal-tools"><label class="vocal-toggle"><input id="vocalReduce" type="checkbox" disabled><span data-i18n="reduceVocals">快速降低人声</span></label></div>
+        <div class="vocal-tools"><label class="vocal-toggle"><input id="vocalReduce" type="checkbox" disabled><span data-i18n="reduceVocals">快速降低人声</span></label><button id="reanalyze" class="mini-btn" hidden data-i18n="reanalyze">重新识别</button></div>
         <div class="recognition-preparation" id="fileCards" role="status" aria-live="polite">
           <div>
             <button class="btn btn-full btn-model" id="loadModelBtn" data-i18n="loadModel" hidden>重试识别准备</button>
@@ -318,11 +319,12 @@ tbody tr.paused-row{background:rgba(167,139,250,.12);border-left-color:var(--pur
 <script src="i18n.js?v=20261205-replace-all"></script>
 <script src="tool-core.js?v=20261205-replace-all"></script>
 <script src="result-editor.js?v=20261205-replace-all"></script>
-<script src="chord-playback.js?v=20261204-sync2"></script>
+<script src="chord-playback.js?v=20261213-harmony"></script>
 
 <script>
 ChordI18n.register({
   en: {
+    review:"Review", reanalyze:"Reanalyze", confirmAnalyze:"Reanalyzing replaces saved edits. Continue?",
     pageTitle:"ChordDetective · Chord Detection", brandName:"ChordDetective", heroSub:"Detect chords from uploaded songs or your microphone with Spotify Basic Pitch and FFT chroma.", languageLabel:"Language",
     inputSource:"Input source", microphone:"Microphone", micNote:"Live · Default", fileUpload:"Upload file", fileNote:"Fast analysis · Low resources", stemSeparation:"AI stem separation", demucsNote:"Demucs · High resources", audioTranspose:"Audio transposer", transposeNote:"Convert · Download WAV",
     chooseAudio:"⬆ Choose or drop audio", noFile:"No file selected", songHistory:"Local song history", deleteRecord:"Delete saved song", reduceVocals:"Quick vocal reduction", aiEngine:"AI engine", loadModel:"◆ Load model (725KB)", modelReady:"Model ready",
@@ -337,6 +339,7 @@ ChordI18n.register({
     loading:"Loading...", ready:"✓ Ready", failed:"Failed: {message}", emptyMic:"Press Start Listening → play a chord", emptyFile:"Upload a song to begin"
   },
   "zh-CN": {
+    review:"建议复核", reanalyze:"重新识别", confirmAnalyze:"重新识别会覆盖已保存的修改，继续吗？",
     pageTitle:"ChordDetective / 和弦侦查员", brandName:"和弦侦查员", heroSub:"上传歌曲或麦克风实时检测和弦。Spotify Basic Pitch + FFT chroma 双引擎。", languageLabel:"语言",
     inputSource:"输入源", microphone:"麦克风", micNote:"实时 · 默认", fileUpload:"文件上传", fileNote:"快速分析 · 低资源", stemSeparation:"AI 音轨分离", demucsNote:"Demucs · 高资源", audioTranspose:"音频转调", transposeNote:"转换 · 下载 WAV",
     chooseAudio:"⬆ 选择或拖入", noFile:"未选择文件", songHistory:"本地歌曲历史", deleteRecord:"删除记录", reduceVocals:"快速降低人声", aiEngine:"AI 引擎", loadModel:"◆ 加载模型 (725KB)", modelReady:"模型已就绪",
@@ -351,6 +354,7 @@ ChordI18n.register({
     loading:"加载中...", ready:"✓ 就绪", failed:"失败: {message}", emptyMic:"点击开始监听 → 弹奏和弦", emptyFile:"上传歌曲开始分析"
   },
   "zh-TW": {
+    review:"建議複核", reanalyze:"重新識別", confirmAnalyze:"重新識別會覆蓋已儲存的修改，繼續嗎？",
     pageTitle:"ChordDetective / 和弦偵查員", brandName:"和弦偵查員", heroSub:"上傳歌曲或麥克風實時檢測和弦。Spotify Basic Pitch + FFT chroma 雙引擎。", languageLabel:"語言",
     inputSource:"輸入源", microphone:"麥克風", micNote:"實時 · 默認", fileUpload:"文件上傳", fileNote:"快速分析 · 低資源", stemSeparation:"AI 音軌分離", demucsNote:"Demucs · 高資源", audioTranspose:"音頻轉調", transposeNote:"轉換 · 下載 WAV",
     chooseAudio:"⬆ 選擇或拖入", noFile:"未選擇文件", songHistory:"本地歌曲歷史", deleteRecord:"刪除記錄", reduceVocals:"快速降低人聲", aiEngine:"AI 引擎", loadModel:"◆ 加載模型 (725KB)", modelReady:"模型已就緒",
@@ -383,57 +387,7 @@ let resultEditor, saveMessage='', analysisRunning=false;
 function cancelAnalysis(){analysisTasks.next();hideSkeleton();$("status").classList.remove("analyzing");analysisRunning=false;resultEditor?.busy(false)}
 function saveFeedback(key){saveMessage=key;$("saveStatus").textContent=t(key)}
 
-// ============ FFT (for mic mode) ============
-function nearestPow2(v){return 2**Math.round(Math.log2(Math.max(2,v)))}
-function fft(real,imag){const n=real.length;
-  for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[real[i],real[j]]=[real[j],real[i]];[imag[i],imag[j]]=[imag[j],imag[i]]}}
-  for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len,wR=Math.cos(a),wI=Math.sin(a);
-    for(let i=0;i<n;i+=len){let wr=1,wi=0;for(let j=0;j<len/2;j++){
-      const uR=real[i+j],uI=imag[i+j],vR=real[i+j+len/2]*wr-imag[i+j+len/2]*wi,vI=real[i+j+len/2]*wi+imag[i+j+len/2]*wr;
-      real[i+j]=uR+vR;imag[i+j]=uI+vI;real[i+j+len/2]=uR-vR;imag[i+j+len/2]=uI-vI;
-      const nwR=wr*wR-wi*wI;wi=wr*wI+wi*wR;wr=nwR}}}}
-
 function frameRms(fr){let s=0;for(const x of fr)s+=x*x;return Math.sqrt(s/fr.length)}
-
-function chromaFromFrame(frame,sr){
-  const n=nearestPow2(frame.length),real=new Float32Array(n),imag=new Float32Array(n);
-  for(let i=0;i<n;i++){const w=.5*(1-Math.cos(2*Math.PI*i/(n-1)));real[i]=(frame[i]||0)*w}
-  fft(real,imag);
-  const c=new Float32Array(12),mnF=55,mxF=Math.min(5000,sr/2);
-  const mnB=Math.max(1,Math.floor(mnF*n/sr)),mxB=Math.min(n/2-1,Math.ceil(mxF*n/sr));
-  for(let b=mnB;b<=mxB;b++){const f=b*sr/n,midi=Math.round(69+12*Math.log2(f/440));if(midi<24||midi>108)continue;
-    const pc=((midi%12)+12)%12,mag=Math.hypot(real[b],imag[b]);c[pc]+=Math.log1p(mag)/Math.sqrt(Math.max(1,f/220))}
-  const mx=Math.max(...c);if(mx>0)for(let i=0;i<12;i++)c[i]/=mx;return c}
-
-function detectBass(c){let i=0;for(let j=1;j<12;j++)if(c[j]>c[i])i=j;return i}
-
-function topChromaNotes(c,ct){return[...c].map((v,pc)=>({pc,value:v})).sort((a,b)=>b.value-a.value).slice(0,ct).filter(i=>i.value>.18)}
-
-// ============ CHORD TEMPLATES (mic chroma-style) ============
-const CT_MIC=[{s:"",i:[0,4,7],w:[1,.9,.82]},{s:"m",i:[0,3,7],w:[1,.9,.82]},{s:"dim",i:[0,3,6],w:[1,.86,.7]},
-  {s:"aug",i:[0,4,8],w:[1,.82,.72]},{s:"sus2",i:[0,2,7],w:[1,.72,.82]},{s:"sus4",i:[0,5,7],w:[1,.78,.82]},
-  {s:"7",i:[0,4,7,10],w:[1,.82,.78,.52]},{s:"m7",i:[0,3,7,10],w:[1,.82,.78,.52]},{s:"maj7",i:[0,4,7,11],w:[1,.82,.78,.48]}];
-
-function scoreChordTpl(c,root,tpl){let sc=0,ex=0;const mk=new Set(tpl.i.map(iv=>(root+iv)%12));
-  tpl.i.forEach((iv,idx)=>{sc+=c[(root+iv)%12]*tpl.w[idx];ex+=tpl.w[idx]});
-  let pn=0;for(let pc=0;pc<12;pc++)if(!mk.has(pc))pn+=c[pc]*.09;return sc/ex-pn}
-
-function detectChordMic(c){
-  let best={root:0,suffix:"",score:-Infinity,confidence:0};
-  for(let r=0;r<12;r++)for(const tpl of CT_MIC){
-    let sc=scoreChordTpl(c,r,tpl);
-    // 7th gating: stricter to avoid false maj7/7 detections
-    if(["7","m7","maj7"].includes(tpl.s)){const tr=CT_MIC.find(t=>t.s===(tpl.s==="m7"?"m":""));const ts=scoreChordTpl(c,r,tr);
-      const ev=tpl.s==="maj7"?11:10,es=c[(r+ev)%12],trs=Math.min(c[r],c[(r+tr.i[1])%12],c[(r+7)%12]);
-      if(!(es>.50&&es>trs*.68&&sc>ts+.01))sc-=.28}
-    // sus gating
-    if(["sus2","sus4"].includes(tpl.s)){const m3=Math.max(c[(r+4)%12],c[(r+3)%12]),sv=tpl.s==="sus2"?2:5,ss=c[(r+sv)%12];
-      const mj=CT_MIC.find(t=>t.s===""),mn=CT_MIC.find(t=>t.s==="m"),bt=Math.max(scoreChordTpl(c,r,mj),scoreChordTpl(c,r,mn));
-      if(!(m3<.34||ss>m3*1.45)||!(ss>.48&&sc>bt+.03))sc-=.2}
-    // aug gating
-    if(tpl.s==="aug"){const ae=Math.min(c[r],c[(r+4)%12],c[(r+8)%12]);if(!(ae>.32&&c[(r+8)%12]>c[(r+7)%12]*1.25))sc-=.24}
-    if(sc>best.score)best={root:r,suffix:tpl.s,score:sc,confidence:cl(sc,0,1)}}
-  return best}
 
 // ============ MICROPHONE ============
 async function toggleMic(){
@@ -454,37 +408,39 @@ async function toggleMic(){
     $("fileInfo").innerHTML=`<strong>${t("micActive")}</strong><span>${t("playClearChord")}</span>`;
     $("emptyState").textContent=t("waitingMicInput");$("playBtn").disabled=true;
     $("keyGuess").textContent="—";renderRes();
-    updateMicButton();setStatus("statusListening");listenMicFrame();S.micTimer=setInterval(listenMicFrame,450)}
+    updateMicButton();setStatus("statusListening");listenMicFrame();S.micTimer=setInterval(listenMicFrame,180)}
   catch(e){stopMic();$("micStatus").textContent=t("permissionDenied",{message:e.message});setStatus("statusPermission")}}
 
 function listenMicFrame(){
   if(!S.micListening||!S.micAnalyser||!S.micFrame)return;
   S.micAnalyser.getFloatTimeDomainData(S.micFrame);
   const rms=frameRms(S.micFrame);
-  if(rms<.0004){$("nowChord").textContent="—";$("nowNoteCount").textContent="—";setStatus(rms<.0001?"statusWaitingSound":"statusLowInput");$("micStatus").textContent=t("micQuiet");drawWaveform();return}
-  const chroma=chromaFromFrame(S.micFrame,S.ctx.sampleRate);
-  const chord=detectChordMic(chroma),bass=detectBass(chroma),tn=topChromaNotes(chroma,5);
+  if(rms<.0004){S.micCandidates=[];S.micStable=null;$("nowChord").textContent="—";$("nowNoteCount").textContent="—";setStatus(rms<.0001?"statusWaitingSound":"statusLowInput");$("micStatus").textContent=t("micQuiet");drawWaveform();return}
+  const frame=Harmony.spectrum(S.micFrame,S.ctx.sampleRate);
+  const chord=Harmony.live(frame),bass=frame.bass,chroma=frame.p;
+  const tn=chroma.map((value,pc)=>({pc,value})).filter(n=>n.value>.26).sort((a,b)=>b.value-a.value);
+  if(!chord){S.micCandidates=[];$("nowChord").textContent="—";$("nowNoteCount").textContent=t("noteUnits",{count:tn.length});$("micStatus").textContent=t("playClearChord");drawWaveform();return}
   const now=(performance.now()-S.micStartedAt)/1000;
-  const seg={start:Math.max(0,now-.45),end:now,chroma,chord,bass,topNotes:tn,pcs:tn.map(t=>t.pc)};
-  const stable=updateMicStability(seg);if(stable)appendMicSegment(stable);
+  const seg={start:Math.max(0,now-.18),end:now,chroma,chord,bass,topNotes:tn,pcs:tn.map(t=>t.pc)};
+  const stable=updateMicStability(seg);if(stable){appendMicSegment(stable);renderRes()}
   $("nowChord").textContent=displayChord(stable?stable.chord:chord);
   $("nowNoteCount").textContent=t("noteUnits",{count:stable?stable.pcs.length:tn.length});setStatus("statusListening");
   $("micStatus").textContent=t("playClearChord");
-  renderRes();drawWaveform()}
+  drawWaveform()}
 
 function cnMic(c){const n=$("notationSelect").value==="flat"?NF:NS;return n[c.root]+c.suffix}
 
 function updateMicStability(seg){
   const key=cnMic(seg.chord);S.micCandidates.push({key,seg});if(S.micCandidates.length>5)S.micCandidates.shift();
   const recent=S.micCandidates.slice(-4),votes=new Map();recent.forEach(i=>votes.set(i.key,(votes.get(i.key)||0)+1));
-  const[winner,count]=[...votes.entries()].sort((a,b)=>b[1]-a[1])[0];if(count<3)return null;
+  const[winner,count]=[...votes.entries()].sort((a,b)=>b[1]-a[1])[0];if(count<3||winner!==key)return null;
   const si=recent.filter(i=>i.key===winner).map(i=>i.seg),last=si[si.length-1];
   S.micStable={...last,start:si[0].start,end:last.end,chord:{...last.chord,confidence:si.reduce((s,i)=>s+i.chord.confidence,0)/si.length},pcs:last.pcs};return S.micStable}
 
 function appendMicSegment(seg){
   const name=cnMic(seg.chord),prev=S.res[S.res.length-1];
-  if(prev&&cnMic(prev.chord)===name&&seg.start-prev.end<1.2){prev.end=seg.end;prev.pcs=seg.pcs;prev.chord={...seg.chord,confidence:(prev.chord.confidence+seg.chord.confidence)/2}}
-  else{S.res.push(seg);if(S.res.length>80)S.res.shift()}}
+  if(prev&&cnMic(prev.chord)===name&&seg.start-prev.end<.15){prev.end=seg.end;prev.pcs=seg.pcs;prev.chord={...seg.chord,confidence:(prev.chord.confidence+seg.chord.confidence)/2}}
+  else{if(prev)seg.start=Math.max(seg.start,prev.end);if(seg.start>=seg.end)return;S.res.push(seg);if(S.res.length>80)S.res.shift()}}
 
 function stopMic(){
   if(S.micTimer)clearInterval(S.micTimer);S.micTimer=null;
@@ -497,8 +453,6 @@ function stopMic(){
   setStatus(S.buf?"statusAudioReady":"statusWaiting");if(!S.buf)resizeCanvas();drawWaveform()}
 
 // ============ BASIC PITCH FILE ANALYSIS ============
-const CT_FILE=[{n:"",i:[0,4,7]},{n:"m",i:[0,3,7]},{n:"dim",i:[0,3,6]},{n:"aug",i:[0,4,8]},{n:"sus2",i:[0,2,7]},{n:"sus4",i:[0,5,7]},{n:"7",i:[0,4,7,10]},{n:"m7",i:[0,3,7,10]},{n:"maj7",i:[0,4,7,11]},{n:"dim7",i:[0,3,6,9]},{n:"m7b5",i:[0,3,6,10]}];
-
 function gm(a){return a.reduce((p,r)=>Math.max(p,...r),0)}
 function msd(a){let s=0,q=0,n=0;for(const r of a)for(const v of r){s+=v;q+=v*v;n++}return[s/n,Math.sqrt((1/(n-1))*(q-(s*s)/n))]}
 function wg(a,t){const x=[],y=[];for(let i=0;i<a.length;i++)for(let j=0;j<a[i].length;j++)if(a[i][j]>t){x.push(i);y.push(j)}return[x,y]}
@@ -517,26 +471,24 @@ function otnp(fr,on,ot=.5,ft=.3,mnl=5,io=true){const[mu,sd]=msd(fr);const ift=ft
     ne.push({sf:is,df:ie-is,pm:bc+MO,amp:fr.slice(is,ie).reduce((a,r)=>a+r[bc],0)/(ie-is)})}return ne}
 function mft(f){return(f*256)/SR}
 function ntt(n){return n.map(n=>{const s=mft(n.sf);return{...n,st:s,dur:mft(n.sf+n.df)-s}})}
-function dcpc(pcs){if(pcs.size===0)return{root:0,suffix:"",confidence:0};let b={root:0,suffix:"",confidence:-Infinity};
-  for(let r=0;r<12;r++)for(const t of CT_FILE){const tp=new Set(t.i.map(iv=>(r+iv)%12));let m=0,e=0;for(const pc of pcs)tp.has(pc)?m++:e++;
-    const s=(m/tp.size)-e*.15-(t.i.length>3?.05:0)+(pcs.has(r)&&m<tp.size?.005:0);if(s>b.confidence)b={root:r,suffix:t.n,confidence:cl(s,0,1)}}return b}
-
 function mixMono(b){if(b.numberOfChannels===1)return new Float32Array(b.getChannelData(0));const m=new Float32Array(b.length);for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<b.length;i++)m[i]+=d[i]}for(let i=0;i<m.length;i++)m[i]/=b.numberOfChannels;return m}
-function cn(c){const n=$("notationSelect").value==="flat"?NF:NS;return n[c.root]+c.suffix}
-function chordExpected(chord){const t=CT_FILE.find(t=>t.n===chord.suffix);return t?t.i.map(iv=>(chord.root+iv)%12):[]}
+const chordExpected=Harmony.tones;
 
 async function analyzeFile(){
   if(!S.buf||!S.ml||fileDecoding)return;
   const token=analysisTasks.next(),buffer=S.buf;
   const current=()=>analysisTasks.current(token)&&S.buf===buffer&&S.mode==="file";
+  const previous={res:S.res,resultsReady:S.resultsReady};
+  $("vocalReduce").disabled=true;
   analysisRunning=true;resultEditor?.reset();resultEditor?.busy(true);stopPlay();S.res=[];S.resultsReady=false;
-  $("loadModelBtn").hidden=true;$("status").classList.add("analyzing");setStatus("statusDetecting");showSkeleton();
+  $("reanalyze").hidden=true;$("loadModelBtn").hidden=true;$("status").classList.add("analyzing");setStatus("statusDetecting");showSkeleton();
   try{
   setStatus("statusPreprocessing");
   const mono=mixMono(buffer);const oc=new OfflineAudioContext(1,Math.ceil(mono.length*SR/buffer.sampleRate),SR);
   const src=oc.createBufferSource();const b=oc.createBuffer(1,mono.length,buffer.sampleRate);b.getChannelData(0).set(mono);src.buffer=b;src.connect(oc.destination);src.start();
   const a22=(await oc.startRendering()).getChannelData(0);if(!current())return;setStatus("statusInference");
-  const AW=SR*2-256,OL=30*256,HS=AW-OL,pl=Math.floor(OL/2)+a22.length;const pad=new Float32Array(pl);pad.set(a22,Math.floor(OL/2));
+  // The model discards 15 frames at each edge, including the final chunk.
+  const AW=SR*2-256,OL=30*256,HS=AW-OL,pl=OL+a22.length;const pad=new Float32Array(pl);pad.set(a22,Math.floor(OL/2));
   const nF=Math.max(1,Math.ceil((pl-AW)/HS)+1);const allN=[];
   for(let i=0;i<nF;i++){const st=i*HS,en=st+AW;const fr=pad.slice(st,Math.min(en,pl));if(fr.length<512)break;
     if(!current())return;
@@ -548,19 +500,11 @@ async function analyzeFile(){
     const ns=otnp(fA,oA,.5,.3,5,true),off=i*(HS/256);ns.forEach(n=>n.sf+=off);allN.push(...ns);
     const pct=Math.round((i/nF)*100);setStatus("statusInferenceProgress",{pct});updateSkeleton(pct);await zz(0)}
   const tn=ntt(allN);setStatus("statusMatching");
-  const du=buffer.duration,raw=tn.map(n=>({st:Math.max(0,n.st),en:Math.min(du,n.st+n.dur),pm:n.pm})).filter(n=>n.en>n.st).sort((a,b)=>a.pm-b.pm||a.st-b.st);
-  const stitched=[];for(const n of raw){const p=stitched[stitched.length-1];if(p&&p.pm===n.pm&&n.st-p.en<=.05)p.en=Math.max(p.en,n.en);else stitched.push({...n})}
-  const pts=[];for(const n of stitched)pts.push(n.st,n.en);pts.sort((a,b)=>a-b);
-  const events=[];for(const t of pts)if(!events.length||t-events[events.length-1]>=.035)events.push(t);
-  const cs=[];for(let i=0;i<events.length-1;i++){if(!current())return;const st=events[i],en=events[i+1],mid=(st+en)/2,ap=new Set();for(const n of stitched)if(n.st<=mid&&n.en>=mid)ap.add(((n.pm%12)+12)%12);if(ap.size>0)cs.push({st,en,chord:dcpc(ap),pcs:[...ap]});if(cs.length%64===0)await zz(0)}
-  if(!current())return;S.res=mergeRes(cs);S.resultsReady=true;setStatus("statusComplete");renderRes();drawWaveform();await persistSong();
-  }catch(error){if(current()){setStatus("analysisFailed");$("loadModelBtn").hidden=false;$("loadModelBtn").disabled=false;renderRes()}console.error(error)}
-  finally{if(analysisTasks.current(token)){hideSkeleton();$("status").classList.remove("analyzing");analysisRunning=false;resultEditor?.busy(false)}}
-}
-
-function mergeRes(cs){
-  const mergeAdjacent=list=>{const mg=[];for(const c of list){const p=mg[mg.length-1];if(p&&cn(p.chord)===cn(c.chord)&&c.st-p.en<.08){p.en=c.en;p._c=(p._c||[p.chord.confidence]).concat(c._c||c.chord.confidence)}else mg.push({...c,_c:c._c?[...c._c]:[c.chord.confidence]})}mg.forEach(m=>m.chord.confidence=m._c.reduce((a,b)=>a+b,0)/m._c.length);return mg};
-  return mergeAdjacent(mergeAdjacent(cs).filter(m=>m.en-m.st>=.2&&m.chord.confidence>.2));
+  const rows=await Harmony.fromNotes(tn,buffer.duration,current);
+  if(!current())return;
+  S.res=rows;S.resultsReady=true;setStatus("statusComplete");renderRes();drawWaveform();await persistSong();
+  }catch(error){if(current()){Object.assign(S,previous);setStatus("analysisFailed");$("loadModelBtn").hidden=!!S.resultsReady;$("loadModelBtn").disabled=false;renderRes()}console.error(error)}
+  finally{if(analysisTasks.current(token)){$("vocalReduce").disabled=!(S.origBuf?.numberOfChannels>1);hideSkeleton();$("status").classList.remove("analyzing");analysisRunning=false;resultEditor?.busy(false)}}
 }
 
 function showSkeleton(){
@@ -590,6 +534,10 @@ function renderRes(){
   resultEditor?.update();
   const tb=$("resultBody"),n=$("notationSelect").value==="flat"?NF:NS;tb.innerHTML="";
   const thresh=parseInt($("confRange").value)/100;
+  if(!S.res.length){$("nowChord").textContent="—";$("nowNoteCount").textContent="—"}
+  const key=Harmony.songKey(S.res);
+  $("keyGuess").textContent=key?t("keyValue",{note:displayChord(key)}):"—";
+  $("reanalyze").hidden=!(S.mode==="file" && S.buf && S.resultsReady);
   const filtered=S.res.filter(r=>(r.chord.confidence??0)>=thresh);
   if(filtered.length===0){$("emptyState").textContent=S.res.length?(thresh>0?t("noChordConfidence",{pct:Math.round(thresh*100)}):t("noChords")):t(S.resultsReady?"noChords":S.mode==="mic"?"emptyMic":"emptyFile");$("emptyState").style.display="block";$("resultCount").textContent=t("filteredSegments",{shown:0,total:S.res.length});return}
   $("emptyState").style.display="none";$("resultCount").textContent=filtered.length===S.res.length?t("segments",{count:S.res.length}):t("filteredSegments",{shown:filtered.length,total:S.res.length});
@@ -598,10 +546,10 @@ function renderRes(){
     const expected=chordExpected(r.chord),missing=expected.filter(ep=>!r.pcs.some(p=>((p%12)+12)%12===((ep%12)+12)%12));
     const isExpected=p=>expected.some(ep=>((p%12)+12)%12===((ep%12)+12)%12);
     const matched=r.pcs.filter(isExpected),extra=r.pcs.filter(p=>!isExpected(p));
-    trEl.innerHTML=`<td>${ftExact(st)} – ${ftExact(en)}</td><td><span class="chord">${displayChord(r.chord)}</span></td><td>${n[tr(r.chord.root)]}</td><td><div class="notes">${matched.map(p=>`<span class="note">${n[tr(p)]}</span>`).join("")}${extra.map(p=>`<span class="note-extra">${n[tr(p)]}</span>`).join("")}${missing.map(p=>`<span class="note-miss">${n[tr(p)]}</span>`).join("")}</div></td><td><div class="cbar"><div class="cbar-fill" style="width:${Math.round((r.chord.confidence??0)*100)}%"></div></div></td>`;
+    trEl.innerHTML=`<td>${ftExact(st)} – ${ftExact(en)}</td><td><span class="chord">${displayChord(r.chord)}</span>${!r.edited&&r.chord.confidence<.65?'<span class="review-flag">'+t("review")+'</span>':""}</td><td>${n[tr(r.chord.root)]}</td><td><div class="notes">${matched.map(p=>`<span class="note">${n[tr(p)]}</span>`).join("")}${extra.map(p=>`<span class="note-extra">${n[tr(p)]}</span>`).join("")}${missing.map(p=>`<span class="note-miss">${n[tr(p)]}</span>`).join("")}</div></td><td><div class="cbar"><div class="cbar-fill" style="width:${Math.round((r.chord.confidence??0)*100)}%"></div></div></td>`;
     resultEditor?.row(trEl,r,S.res.indexOf(r));
     trEl.addEventListener("click",()=>{if(S.buf)seekTo(st)});tb.appendChild(trEl)}
-  const f=S.res[S.res.length-1];if(f){$("nowChord").textContent=displayChord(f.chord);$("nowNoteCount").textContent=t("noteUnits",{count:f.pcs.length});$("keyGuess").textContent=f.pcs.length>=2?t("keyValue",{note:n[tr(f.pcs[0])] }):"—"}
+  const f=S.res[S.res.length-1];if(f){$("nowChord").textContent=displayChord(f.chord);$("nowNoteCount").textContent=t("noteUnits",{count:f.pcs.length})}
   if(S.buf&&(S.playing||S.pa>0))syncActiveRow(S.playing?S.ctx.currentTime-S.sa:S.pa,!S.playing,false)}
 
 function drawWaveform(){
@@ -679,7 +627,12 @@ async function persistSong(){
   catch(e){if(version===saveVersion&&S.songId===id)saveFeedback("saveFailed");console.warn(e)}
 }
 function setFileInfo(){const box=$("fileInfo");box.innerHTML="";const name=document.createElement("strong"),meta=document.createElement("span");name.textContent=S.fn;meta.textContent=`${S.buf.duration.toFixed(1)}s · ${S.buf.sampleRate}Hz · ${S.buf.numberOfChannels}ch`;box.append(name,meta)}
-function makeVocalReducedBuffer(source){if(source.numberOfChannels<2)return source;const ctx=S.ctx||new AudioContext(),out=ctx.createBuffer(2,source.length,source.sampleRate),left=source.getChannelData(0),right=source.getChannelData(1),outL=out.getChannelData(0),outR=out.getChannelData(1);for(let i=0;i<source.length;i++){const side=(left[i]-right[i])*.72;outL[i]=side;outR[i]=side}return out}
+function makeVocalReducedBuffer(source){
+  if(source.numberOfChannels<2)return source;
+  const out=new AudioBuffer({numberOfChannels:1,length:source.length,sampleRate:source.sampleRate});
+  Harmony.reduceCenter(source.getChannelData(0),source.getChannelData(1),out.getChannelData(0),source.sampleRate);
+  return out;
+}
 function beginFileLoad(){const token=fileTasks.next();cancelAnalysis();resultEditor?.reset();resultEditor?.busy(true);fileDecoding=true;saveVersion++;saveFeedback("");stopPlay(true);stopMic();setStatus("statusDecoding");return token}
 function fileLoadFailed(error,token){if(!fileTasks.current(token))return;fileDecoding=false;resultEditor?.busy(false);setStatus(["fileTooLarge","audioTooLong"].includes(error.message)?error.message:"decodingFailed");console.warn(error)}
 async function loadSongRecord(song,save=true,token=beginFileLoad()){
@@ -694,7 +647,7 @@ async function loadSongRecord(song,save=true,token=beginFileLoad()){
     S.vocalReduced=!!song.vocalReduced;S.res=Array.isArray(song.results)?song.results:[];S.resultsReady=!!song.resultsReady||S.res.length>0;S.origBuf=decoded;
     S.buf=S.vocalReduced?makeVocalReducedBuffer(decoded):decoded;
     fileDecoding=false;resultEditor?.busy(false);
-    $("vocalReduce").disabled=decoded.numberOfChannels<2;$("vocalReduce").checked=S.vocalReduced;$("playBtn").disabled=false;$("floatBtn").style.display="flex";
+    $("vocalReduce").disabled=modelLoading||decoded.numberOfChannels<2;$("vocalReduce").checked=S.vocalReduced;$("playBtn").disabled=false;$("floatBtn").style.display="flex";
     setFileInfo();resizeCanvas();renderRes();drawWaveform();setStatus(S.res.length?"statusRestored":"statusAudioReady");
     if(save)persistSong();
     if(!S.resultsReady){if(S.ml)analyzeFile();else loadModel()}
@@ -702,17 +655,27 @@ async function loadSongRecord(song,save=true,token=beginFileLoad()){
   finally{if(actx)await actx.close().catch(()=>{})}
 }
 async function handleFile(file){const token=beginFileLoad();try{ToolCore.validateFile(file);const audioData=await file.arrayBuffer();if(fileTasks.current(token))await loadSongRecord({id:`${file.name}:${file.size}:${file.lastModified}`,name:file.name,size:file.size,audioData,results:[],vocalReduced:false},true,token)}catch(error){fileLoadFailed(error,token)}}
-async function setVocalReduction(enabled){if(!S.origBuf||fileDecoding)return;cancelAnalysis();resultEditor?.reset();stopPlay(true);S.vocalReduced=enabled;S.buf=enabled?makeVocalReducedBuffer(S.origBuf):S.origBuf;S.res=[];S.resultsReady=false;S.activeSt=null;renderRes();resizeCanvas();setStatus(enabled?"statusVocalReduced":"statusOriginalAudio");persistSong();if(S.ml)analyzeFile();else loadModel()}
+async function setVocalReduction(enabled){
+  if(!S.origBuf||fileDecoding)return;
+  cancelAnalysis();resultEditor?.reset();stopPlay(true);
+  S.vocalReduced=enabled;
+  S.buf=enabled?makeVocalReducedBuffer(S.origBuf):S.origBuf;
+  S.activeSt=null;setFileInfo();resizeCanvas();
+  setStatus(enabled?"statusVocalReduced":"statusOriginalAudio");
+  // Keep the previous results in storage until recognition succeeds.
+  if(S.ml)await analyzeFile();else await loadModel(true);
+}
 let modelLoading = false;
-async function loadModel(){
+async function loadModel(force=false){
+  const requested=S.buf, requestedRows=S.res;
   if(modelLoading||S.ml)return;
-  modelLoading=true;
+  modelLoading=true;$("vocalReduce").disabled=true;
   const btn=$("loadModelBtn"),pb=$("modelBar"),pt=$("modelText");
   btn.disabled=true;btn.hidden=true;pb.style.display="block";pt.textContent=t("loading");pb.querySelector("div").style.width="30%";
   try{S.model=await tf.loadGraphModel(BP_URL);S.ml=true;pb.style.display="none";pt.textContent="";
-  }catch(e){pb.style.display="none";pt.textContent=t("failed",{message:e.message});setStatus("statusLoadFailed");btn.disabled=false;btn.hidden=false;
-  }finally{modelLoading=false}
-  if(S.ml&&S.mode==="file"&&S.buf&&!S.resultsReady&&!fileDecoding)await analyzeFile();
+  }catch(e){pb.style.display="none";pt.textContent=t("failed",{message:e.message});setStatus("statusLoadFailed");btn.disabled=false;btn.hidden=!!S.resultsReady;
+  }finally{modelLoading=false;$("vocalReduce").disabled=!(S.origBuf?.numberOfChannels>1)}
+  if(S.ml&&S.mode==="file"&&S.buf&&(!S.resultsReady||(force&&requested===S.buf&&requestedRows===S.res))&&!fileDecoding)await analyzeFile();
 }
 
 function showInputMode(mode,updateUrl=true){const tab=$("inputTabs").querySelector(`[data-mode="${mode}"]`);if(!tab||!["mic","file"].includes(mode))return;
@@ -731,7 +694,14 @@ $("floatBtn").addEventListener("click",()=>{if(S.playing)stopPlay();else playAt(
 $("savedSongs").addEventListener("change",async e=>{const id=e.target.value;$("deleteSaved").disabled=!id;if(!id)return;const token=beginFileLoad();try{const song=await songStorage.get(id);if(!fileTasks.current(token))return;if(song)await loadSongRecord(song,true,token);else throw Error("missingSong")}catch(error){fileLoadFailed(error,token)}});
 $("deleteSaved").addEventListener("click",async()=>{const id=$("savedSongs").value;if(!id||!confirm(t("confirmDeleteHistory")))return;try{saveVersion++;if(S.songId===id){S.songId="";saveFeedback("removedLocal")}await songStorage.remove(id);await refreshSavedSongs()}catch(error){saveFeedback("saveFailed")}});
 $("clearHistory").addEventListener("click",async()=>{if(!confirm(t("confirmClearHistory")))return;try{saveVersion++;S.songId="";await songStorage.clear();saveFeedback("removedLocal");await refreshSavedSongs()}catch(error){saveFeedback("saveFailed")}});
-$("vocalReduce").addEventListener("change",e=>setVocalReduction(e.target.checked));
+function allowReanalysis(){return !S.resultsReady||!S.res.length||confirm(t("confirmAnalyze"))}
+$("reanalyze").addEventListener("click",()=>{
+  if(fileDecoding||analysisRunning||modelLoading||!allowReanalysis())return;
+  if(S.ml)analyzeFile();else loadModel(true);
+});
+$("vocalReduce").addEventListener("change",e=>{
+  if(!modelLoading&&!analysisRunning&&!fileDecoding&&allowReanalysis())setVocalReduction(e.target.checked);else e.target.checked=S.vocalReduced;
+});
 $("notationSelect").addEventListener("change",renderRes);
 $("confRange").addEventListener("input",()=>{const pct=$("confRange").value;$("confVal").textContent=pct+"%";$("confRange").style.setProperty("--slider-pct",pct+"%");renderRes();drawWaveform()});
 $("transposeBar").addEventListener("click",e=>{const btn=e.target.closest(".tx-btn");if(!btn)return;S.transpose=parseInt(btn.dataset.d);$("transposeBar").querySelectorAll(".tx-btn").forEach(b=>b.classList.toggle("on",b===btn));$("txVal").textContent=S.transpose===0?"±0":(S.transpose>0?"+"+S.transpose:S.transpose);renderRes();drawWaveform()});
