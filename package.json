@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "description": "Browser-based chord detection, source separation, audio transposition, and humming-to-MIDI tools.",
   "scripts": {
-    "test": "node test-tool-flow.mjs && node test-tool-core.mjs && node test-melody-core.mjs && node test-chord-playback.mjs && node test-harmony.mjs",
+    "build": "node seo/build.mjs",
+    "test": "node test-tool-flow.mjs && node test-tool-core.mjs && node test-melody-core.mjs && node test-chord-playback.mjs && node test-harmony.mjs && node test-seo.mjs",
     "dev": "python3 server.py"
   },
   "repository": {

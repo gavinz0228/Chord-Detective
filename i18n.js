@@ -7,7 +7,7 @@
   const friendlyCopy = {
     en: {
       syncChords: "Play chords along", musicVolume: "Audio volume", chordVolume: "Chord volume", syncChordsHint: "Detected chords play along with the audio. Turn off to compare with the recording.", transposedChordsHint: "Only chord playback is transposed; the audio stays in its original key.", playbackFailed: "Could not start playback. Please try again.",
-      visitCafe: "Explore Chord.Cafe ↗", cafeDescription: "Find chord charts. Practice guitar.",
+      visitCafe: "Find chords on Chord.Cafe ↗", cafeDescription: "Free transposition · Music theory lessons",
       confidence: "Match score", minimumConfidence: "Minimum match score", noChordConfidence: "No segments above {pct}% match score", scoreMeaning: "About match scores & export",
       matchExplanation: "Match scores compare notes with chord templates; they are not accuracy percentages. Edited segments keep the original score. Editing and export use the original key and all segments, including hidden ones.",
       editResults: "Edit results", undoEdit: "Undo edit", exportResults: "Export results", exportFormat: "Export format", actions: "Actions",
@@ -39,7 +39,7 @@
     },
     "zh-CN": {
       syncChords: "同步播放和弦", musicVolume: "音频音量", chordVolume: "和弦音量", syncChordsHint: "识别出的和弦会随音频播放，关闭即可对照原音。", transposedChordsHint: "试听和弦已变调，音频仍为原调。", playbackFailed: "无法开始播放，请重试。",
-      visitCafe: "逛逛 Chord.Cafe ↗", cafeDescription: "找曲谱，练吉他",
+      visitCafe: "去 Chord.Cafe 找和弦谱 ↗", cafeDescription: "免费转调 · 乐理教程",
       confidence: "匹配度", minimumConfidence: "最低匹配度", noChordConfidence: "没有匹配度达到 {pct}% 的片段", scoreMeaning: "匹配度与导出说明",
       matchExplanation: "匹配度是音符与和弦模板的相似程度，不代表正确率。人工修改后保留原始分数。编辑与导出采用原调，导出包含被筛选隐藏的片段。",
       editResults: "编辑结果", undoEdit: "撤销修改", exportResults: "导出结果", exportFormat: "导出格式", actions: "操作",
@@ -71,7 +71,7 @@
     },
   "zh-TW": {
       syncChords: "同步播放和弦", musicVolume: "音訊音量", chordVolume: "和弦音量", syncChordsHint: "識別出的和弦會隨音訊播放，關閉即可對照原音。", transposedChordsHint: "試聽和弦已變調，音訊仍為原調。", playbackFailed: "無法開始播放，請重試。",
-      visitCafe: "逛逛 Chord.Cafe ↗", cafeDescription: "找曲譜，練吉他",
+      visitCafe: "去 Chord.Cafe 找和弦譜 ↗", cafeDescription: "免費轉調 · 樂理教程",
       confidence: "匹配度", minimumConfidence: "最低匹配度", noChordConfidence: "沒有匹配度達到 {pct}% 的片段", scoreMeaning: "匹配度與導出說明",
       matchExplanation: "匹配度是音符與和弦模板的相似程度，不代表正確率。人工修改後保留原始分數。編輯與導出採用原調，導出包含被篩選隱藏的片段。",
       editResults: "編輯結果", undoEdit: "撤銷修改", exportResults: "導出結果", exportFormat: "導出格式", actions: "操作",
@@ -105,6 +105,8 @@
   let language = getInitialLanguage();
 
   function getInitialLanguage() {
+    const localeUrl = document.documentElement.dataset?.locale;
+    if (localeUrl) return localeUrl;
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (Object.hasOwn(dictionaries, saved)) return saved;

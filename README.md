@@ -58,7 +58,7 @@ Song history is stored in IndexedDB on the current origin and browser profile. I
 ```text
 index.html                 Song/live recognition, waveform and transport
 precision.js               On-demand Demucs separation and chord recognition
-index_demucs.html          Redirect for old bookmarks (standalone fallback with ?standalone)
+index_demucs.html          Local legacy test page. Production redirects to /separation.
 transpose.html             Actual audio pitch shifting and WAV export
 melody.html / melody.js     Humming UI, microphone capture and note editing
 melody-core.mjs             Pitch detection, segmentation, timing and MIDI

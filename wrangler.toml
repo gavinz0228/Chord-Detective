@@ -3,7 +3,10 @@ main = "_worker.js"
 compatibility_date = "2025-01-01"
 
 [assets]
-directory = "."
+directory = "./dist"
 binding = "ASSETS"
-not_found_handling = "single-page-application"
-html_handling = "auto-trailing-slash"
+not_found_handling = "none"
+html_handling = "drop-trailing-slash"
+
+[build]
+command = "node seo/build.mjs"

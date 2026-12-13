@@ -2,13 +2,6 @@
 // Sets COOP/COEP headers for SharedArrayBuffer (needed by ONNX Runtime Web)
 export default {
   async fetch(request, env) {
-    const url = new URL(request.url);
-
-    // Fallback root requests use the main recognition page.
-    if (url.pathname === "/" || url.pathname === "") {
-      return Response.redirect(url.origin + "/index.html" + url.search, 302);
-    }
-
     // Serve static asset
     let response;
     try {

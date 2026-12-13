@@ -1,0 +1,24 @@
+{
+  "nav":"More music tools","guide":"How to use it","home":"ChordDetective","cafe":"Find chord charts on Chord.Cafe",
+  "song":["Online Chord Detector","Free Online Chord Detector – Find Chords from MP3 | ChordDetective","Find chords and key from a recording in your browser. Play along with the timeline, correct chords and export TXT, CSV or JSON.",[
+    ["Quick or high precision?","Start with Quick for solo guitar or simple backing tracks up to 15 minutes. For prominent vocals or drums, try High precision on the same recording up to 5 minutes. It downloads a 172 MB model on first use. Separation can help but can also remove quiet instruments."],
+    ["How do I check the chords?","Choose a file up to 64 MB. Listen to the first line of the chorus and follow the changes on the timeline. Turn on chord playback to compare the suggested harmony against the recording. Pause and edit any segment that clashes."],
+    ["How can I practice on guitar?","Start with one strum on the first beat of each bar. Add rhythm once the changes feel comfortable. For C/E, play a C chord and make E the lowest sounding note."],
+    ["Which formats work and where does my audio go?","Try MP3, WAV, M4A or FLAC. Decoding depends on your browser. Your audio stays on your device. Clear local song history on shared computers. Libraries and models download over the internet."]]],
+  "live":["Live Chord Detector","Live Guitar and Piano Chord Detector by Microphone | ChordDetective","Play guitar or piano into your microphone to see chord suggestions in real time. Practice changing between major and minor chords.",[
+    ["What should I play first?","Allow microphone access and turn off backing tracks. Play C, E and G together for two seconds, then mute them. Lower E to E-flat and listen for the change from C major to C minor."],
+    ["Why does the name keep changing?","Strings sound at slightly different times during a strum. Pluck them together and mute ringing strings before changing chords. Check your tuning and move the microphone back if the signal distorts."],
+    ["No sound?","Check site permissions and the selected system input. For a recording, choose the song detector and open the file directly instead of playing it through speakers."]]],
+  "separation":["Stem Chord Detection","AI Vocal Separation and Backing Track Chord Detection | ChordDetective","Separate vocals, drums, bass and other instruments locally with Demucs. Listen to individual stems and identify chords from the backing track.",[
+    ["How do I hear the backing track?","Choose up to five minutes of music and start high precision detection. First use downloads about 172 MB plus runtime libraries. Open the track selector, listen to Other instruments, then compare the same passage with Original."],
+    ["Why listen to the bass?","Check whether the other instruments change when the bass moves. When C, E and G stay in place but the bass moves from C to E, try C/E instead of E major."],
+    ["What if the stems sound distorted?","Separation can leave vocal echoes or drop instruments. Check against the original and compare Quick results. On devices with limited memory, trim the song to one chorus first."]]],
+  "melody":["Hum to Melody","Hum to MIDI – Detect Notes and Edit a Melody | ChordDetective","Hum one note at a time into a microphone. Review pitches and rests, edit the melody and export a MIDI file for your arrangement.",[
+    ["How should I sing?","In a quiet room, record do, re, mi for one second each. Sing one pitch at a time. Leave a small gap between repeated notes so they register separately."],
+    ["Why are there extra short notes?","Vibrato and slides can split a note into several pitches. Play the phrase back, adjust pitches or record a shorter phrase with a steady voice."],
+    ["Does MIDI contain my voice?","MIDI stores performance information such as pitch and timing. Import it into a music editor and assign a piano or guitar sound to hear your melody with a new instrument."]]],
+  "transpose":["Audio Transposer","Online MP3 Pitch Shifter – Change Key Without Changing Tempo | ChordDetective","Shift a song up or down in semitones at its original tempo. Preview the key and download a WAV file for singing or guitar practice.",[
+    ["Is the chorus too high?","Choose a song, set the slider to −2 and listen to the chorus. Two semitones down takes D major to C major. Try another step down if you still strain."],
+    ["How do I match a capo?","C shapes with a capo at fret two sound in D. Shift a C backing track up two semitones to play along. Leave a track already in D unchanged."],
+    ["Will the tempo change?","The transposer keeps the original tempo. Large shifts can affect the tone of vocals and instruments. Compare the preview with the original before exporting WAV."]]]
+}

@@ -554,9 +554,20 @@ input[type="range"], input[type="checkbox"] { accent-color: #235448; }
 }
 
 .cafe-discovery { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: -8px 0 22px; font-size: 13px; line-height: 1.6; }
-.cafe-discovery a { display: inline-flex; align-items: center; min-height: 44px; color: #235448; font-weight: 700; text-decoration: none; }
-.cafe-discovery a:hover { text-decoration: underline; }
-.cafe-discovery a:focus-visible { outline: 2px solid #235448; outline-offset: 4px; border-radius: 3px; }
+.cafe-discovery a {
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  min-height:44px; padding:8px 16px; border-radius:11px;
+  background:#bb4119; color:white; font-size:15px; font-weight:750;
+  text-decoration:none; white-space:nowrap; box-shadow:0 3px 8px #64210322;
+}
+.hero .cafe-discovery a { border:1px solid #ffab80; }
+.cafe-discovery a:hover { background:#993412; }
+.cafe-discovery a:focus-visible { outline:3px solid #eb793c; outline-offset:3px; }
+@media(max-width:560px) {
+  .cafe-discovery a { width:100%; padding-inline:8px; font-size:14px; white-space:normal; text-align:center; }
+  .cafe-discovery span { width:100%; text-align:center; font-size:13px; }
+  .hero .hero-left, .hero .cafe-discovery { width:100%; }
+}
 .cafe-discovery span { color: var(--dim); }
 
 @media (min-width: 1040px) {

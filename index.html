@@ -242,7 +242,7 @@ tbody tr.paused-row{background:rgba(167,139,250,.12);border-left-color:var(--pur
 @media(max-width:600px){h1{font-size:42px}.app{width:min(100vw - 20px,1280px)}.hero{padding-bottom:18px}.hero-actions{width:100%}.hero-status{flex:1;min-width:0}.language-select{flex:none;width:118px;min-width:118px}}
 #reanalyze{width:auto;padding:0 12px;margin-left:auto;white-space:nowrap;font-size:12px}#reanalyze[hidden]{display:none}.vocal-tools{flex-wrap:wrap}.review-flag{display:inline-block;margin-left:.45em;padding:.12em .45em;border-radius:.4em;background:#ffe6b7;color:#763800;font-size:12px;font-weight:600}
 </style>
-<link rel="stylesheet" href="cafe-theme.css?v=20261205-replace-all">
+<link rel="stylesheet" href="cafe-theme.css?v=cafe3">
 <style>
 body{background:#f6f4ee}
 .app{max-width:1180px;padding-top:20px}
@@ -250,8 +250,7 @@ body{background:#f6f4ee}
 .hero .strings{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .hero .hero-badge{display:none}
 .hero h1{background:none;-webkit-text-fill-color:currentColor;color:#fffaf0;font-size:clamp(26px,3vw,40px);letter-spacing:-.02em;margin:0}
-.hero .cafe-discovery{margin:6px 0 0;font-size:13px}
-.hero .cafe-discovery a{color:#ffb68d;min-height:30px}
+.hero .cafe-discovery{margin:14px 0 0;font-size:13px}
 .hero .cafe-discovery span{color:#e0ebe5}
 .hero .hero-actions{display:flex;align-items:center;width:auto;gap:12px}
 .hero #status{flex:0 1 auto;min-width:95px;overflow-wrap:anywhere;background:#10372e;color:#fff6e7;border:1px solid #ffffff42;box-shadow:none}
@@ -380,8 +379,8 @@ body{background:#f6f4ee}
 <div class="app">
   <header class="hero"><svg class="strings" aria-hidden="true" viewBox="0 0 1180 160" preserveAspectRatio="none"><path d="M230 210 C580 190 620 -110 1200 100" fill="none" stroke="#ffc698" opacity=".32" stroke-width="1.2"/><path d="M230 210 C580 167 620 -73 1200 72" fill="none" stroke="#ffc698" opacity=".32" stroke-width="1.2"/><path d="M230 210 C580 144 620 -36 1200 44" fill="none" stroke="#ffc698" opacity=".32" stroke-width="1.2"/><path d="M230 210 C580 121 620 1 1200 16" fill="none" stroke="#ffc698" opacity=".32" stroke-width="1.2"/><path d="M230 210 C580 98 620 38 1200 -12" fill="none" stroke="#ffc698" opacity=".32" stroke-width="1.2"/><path d="M230 210 C580 75 620 75 1200 -40" fill="none" stroke="#ffc698" opacity=".32" stroke-width="1.2"/></svg>
       <div class="hero-left"><div class="hero-badge"><span class="dot"></span>CHORDDETECTIVE</div><h1><img class="hero-logo" src="favicon.svg" alt="" width="48" height="48"><span data-i18n="brandName">和弦侦查员</span></h1>  <div class="cafe-discovery">
-    <a href="https://chord.cafe" target="_blank" rel="noopener noreferrer" data-i18n="visitCafe">逛逛 Chord.Cafe ↗</a>
-    <span data-i18n="cafeDescription">找曲谱，练吉他</span>
+    <a href="https://chord.cafe" target="_blank" rel="noopener noreferrer" data-i18n="visitCafe">去 Chord.Cafe 找和弦谱 ↗</a>
+    <span data-i18n="cafeDescription">免费转调 · 乐理教程</span>
   </div></div>
     <div class="hero-actions"><select class="language-select" data-language-select data-i18n-aria-label="languageLabel"><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="en">English</option></select><div class="hero-status" id="status">◈ 等待操作</div></div>
   </header>
@@ -459,7 +458,7 @@ body{background:#f6f4ee}
 </button>
 
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.21.0/dist/tf.min.js"></script>
-<script src="i18n.js?v=20261213-stems"></script>
+<script src="i18n.js?v=cafe3"></script>
 <script src="tool-core.js?v=20261205-replace-all"></script>
 <script src="result-editor.js?v=20261205-replace-all"></script>
 <script src="chord-playback.js?v=20261213-stems"></script>
@@ -802,7 +801,7 @@ function makeVocalReducedBuffer(source){
   Harmony.reduceCenter(source.getChannelData(0),source.getChannelData(1),out.getChannelData(0),source.sampleRate);
   return out;
 }
-let precise=new URLSearchParams(location.search).get("quality")==="high";
+let precise=document.documentElement.dataset.page==="separation"||new URLSearchParams(location.search).get("quality")==="high";
 let stems=null, precisionBusy=false, consent=false;
 const versions={quick:null,high:null};
 function rememberResult(){
@@ -828,7 +827,7 @@ function selectMethod(high){
   precise=high;
   const url=new URL(location.href);
   if(high)url.searchParams.set("quality","high");else url.searchParams.delete("quality");
-  history.replaceState(null,"",url);
+  history.replaceState(null,"",url);window.dispatchEvent(new Event("chorddetective:mode"));
   $("precisionProgress").textContent="";
   $("stemChoice").value="original";
   reviewButton.setAttribute("aria-pressed","false");
@@ -992,7 +991,7 @@ resultEditor=ToolEditor.mount($("resultTools"),{
   duration:()=>S.buf?.duration??0,name:()=>S.fn,live:()=>S.mode==="mic",stop:()=>stopPlay(),render:renderRes,
   changed:()=>{renderRes();drawWaveform();persistSong()}
 });
-window.addEventListener("resize",()=>{if(S.buf||S.micListening)resizeCanvas()});window.addEventListener("DOMContentLoaded",()=>{const requestedMode=new URLSearchParams(location.search).get("mode");showInputMode(requestedMode==="mic"?"mic":"file",false);setStatus("statusWaiting");updateMicButton();setPlayUi(false);resizeCanvas();renderRes();refreshSavedSongs();});
+window.addEventListener("resize",()=>{if(S.buf||S.micListening)resizeCanvas()});window.addEventListener("DOMContentLoaded",()=>{const requestedMode=new URLSearchParams(location.search).get("mode")||(document.documentElement.dataset.page==="live"?"mic":"file");showInputMode(requestedMode==="mic"?"mic":"file",false);setStatus("statusWaiting");updateMicButton();setPlayUi(false);resizeCanvas();renderRes();refreshSavedSongs();});
 window.addEventListener("chorddetective:languagechange",()=>{setStatus(S.statusKey,S.statusParams);setPlayUi(S.playing);updateMicButton();renderRes();refreshSavedSongs();if(S.micListening){$("fileInfo").innerHTML=`<strong>${t("micActive")}</strong><span>${t("playClearChord")}</span>`}});
 </script>
 </body>

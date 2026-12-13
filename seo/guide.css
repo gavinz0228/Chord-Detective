@@ -1,0 +1,9 @@
+#toolGuide{position:relative;margin:24px auto 96px;width:min(940px,92%);font:15px/1.75 system-ui,sans-serif;color:#24473d;text-align:left}
+#toolGuide h2{font-size:21px;margin:16px 0 8px}
+#toolGuide h3{font-size:16px;margin:24px 0 8px}
+#toolGuide p{margin:0 0 18px;color:#425b51}
+#toolGuide details{border-top:1px solid #d9ded5}
+#toolGuide summary{cursor:pointer;padding:14px 0;font-weight:650}
+#toolGuide nav{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px}
+#toolGuide a{color:#205344;text-decoration:underline;text-underline-offset:4px;padding:5px 0}
+@media(max-width:560px){#toolHeading{font-size:clamp(18px,5.4vw,26px)}}
