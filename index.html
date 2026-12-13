@@ -243,17 +243,118 @@ tbody tr.paused-row{background:rgba(167,139,250,.12);border-left-color:var(--pur
 #reanalyze{width:auto;padding:0 12px;margin-left:auto;white-space:nowrap;font-size:12px}#reanalyze[hidden]{display:none}.vocal-tools{flex-wrap:wrap}.review-flag{display:inline-block;margin-left:.45em;padding:.12em .45em;border-radius:.4em;background:#ffe6b7;color:#763800;font-size:12px;font-weight:600}
 </style>
 <link rel="stylesheet" href="cafe-theme.css?v=20261205-replace-all">
+<style>
+body{background:#f6f4ee}
+.app{max-width:1180px;padding-top:20px}
+.app .hero{position:relative;isolation:isolate;overflow:hidden;flex-direction:row;align-items:center;justify-content:space-between;margin:0 0 18px;padding:28px 34px;border-radius:22px;background:radial-gradient(ellipse at 85% 110%,#72553b88,transparent 48%),linear-gradient(115deg,#102f29,#205247);box-shadow:0 9px 26px #132f2614}
+.hero .strings{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.hero .hero-badge{display:none}
+.hero h1{background:none;-webkit-text-fill-color:currentColor;color:#fffaf0;font-size:clamp(26px,3vw,40px);letter-spacing:-.02em;margin:0}
+.hero .cafe-discovery{margin:6px 0 0;font-size:13px}
+.hero .cafe-discovery a{color:#ffb68d;min-height:30px}
+.hero .cafe-discovery span{color:#e0ebe5}
+.hero .hero-actions{display:flex;align-items:center;width:auto;gap:12px}
+.hero #status{flex:0 1 auto;min-width:95px;overflow-wrap:anywhere;background:#10372e;color:#fff6e7;border:1px solid #ffffff42;box-shadow:none}
+.hero select.language-select{background-color:#fffaf1;color:#153e34}
+.app .card-main,.app .results-panel,.app .wave-panel{background:#fffdf8;box-shadow:0 6px 22px #4f392509;border-radius:18px;margin-bottom:16px}
+.app .card-main{padding:20px}
+.card-main .card-num,.card-main .card-label,.app .met-note,.metrics .met-div:last-of-type{display:none}
+#inputTabs{margin:0 0 16px;gap:5px}
+#inputTabs .tab{min-width:0;padding:13px 10px}
+#inputTabs .tab.on{box-shadow:0 3px 7px #15382d21}
+#fileSection:not([style*="none"]){display:grid!important;grid-template-columns:1.2fr 1fr;column-gap:22px;align-items:center}
+#fileSection>*{grid-column:2;min-width:0}
+#fileSection .dropzone{grid-column:1;grid-row:1/7;align-self:stretch;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;min-height:190px;margin:0;background:radial-gradient(#22574513 .85px,transparent 1px) 0 0/12px 12px,#eff5ee;border:1.5px dashed #88aa97;border-radius:14px}
+#dropZone strong{display:block;background:#b9431d;color:white;padding:12px 23px;border-radius:24px;font-size:16px;box-shadow:0 4px 10px #9d401523;margin:0 auto 9px}
+#dropZone:hover strong,#dropZone.drag strong{background:#963313}
+#dropZone:focus-visible{outline:3px solid #dc6339}
+#fileSection .dropzone.drag{background:#ffe7d4}
+#fileSection .meta{margin:0;background:none;border:none;padding:4px 0;overflow-wrap:anywhere}
+#fileSection .meta strong{font-size:17px;color:#153e34;white-space:normal}
+.app:not(.has-track) #fileInfo strong{display:none}
+#fileSection:has(#clearHistory:disabled) .saved-row,#clearHistory:disabled{display:none}
+#fileSection:has(#clearHistory:disabled):not(:has(#reanalyze:not([hidden]))) .vocal-tools{display:none}
+.app:not(.has-track) #fileSection:has(#clearHistory:disabled){grid-template-columns:1fr}
+.app:not(.has-track) #fileSection:has(#clearHistory:disabled)>*{grid-column:1;text-align:center}
+.app:not(.has-track) #fileSection:has(#clearHistory:disabled) #fileInfo{display:none}
+.app:not(.has-track) #fileSection:has(#clearHistory:disabled) .dropzone{min-height:230px}
+.app.has-track .card-main .tool-notice,.app.has-track .tool-hint{display:none}
+#resultScroll{position:relative}
+#floatBtn[hidden]{display:none!important}
+#resultScroll .review-flag{vertical-align:middle}
+#fileSection .saved-row{margin:6px 0}
+#savedSongs{min-width:0;width:100%}
+#fileSection .tool-notice,.card-main .tool-notice,.card-main .tool-hint{margin:8px 0 0;font-size:13px;line-height:1.6}
+#fileSection .storage-feedback{margin:0}
+#fileSection .vocal-tools{margin:6px 0;padding:6px 10px}
+.vocal-tools label{font-size:13px;min-height:30px}
+.card-main details.tool-details{display:inline-block;margin:10px 18px 0 0;vertical-align:top}
+.card-main details[open]{display:block}
+.app .metrics{background:#163f35;padding:18px;gap:10px;margin:0 0 12px;border-radius:16px;box-shadow:none}
+.app .metrics .met .v{background:none;color:white;-webkit-text-fill-color:currentColor;font-size:26px}
+.metrics #nowChord{color:#ffb38b;font-size:34px}
+.metrics .met .l{color:#daeae2;font-size:12px}
+.metrics .met-div{background:#ffffff26}
+.met:nth-child(5)+.met-div{display:none}
+.app:not(.has-track) .wave-panel,.app:not(.has-track) .metrics,.app:not(.has-results) .results-panel{display:none}
+.app.has-track #fileSection .dropzone{min-height:130px}
+.has-track .dropzone svg{display:none}
+.results-panel .res-hdr{padding:18px 20px 10px;align-items:center;flex-wrap:wrap}
+.res-hdr h2{font-size:20px}
+#reviewOnly{padding:9px 14px;background:#fff1de;border:1px solid #e9c99c;color:#83401c;border-radius:20px;font-weight:700;cursor:pointer}
+#reviewOnly[aria-pressed=true]{background:#96411c;color:white}
+#reviewOnly:disabled{display:none}
+#resultCount{margin-right:auto}
+#confBar input{min-width:42px;max-width:280px;appearance:auto;-webkit-appearance:auto;accent-color:#245748;box-shadow:none;background:none}
+#confBar input::-webkit-slider-thumb{box-shadow:none;background:#225746}
+#resultScroll table{min-width:0;width:100%}
+#resultScroll td{padding:12px 14px}
+#resultScroll .chord{font-size:18px}
+#resultScroll .cbar{display:inline-block;vertical-align:middle;width:60px;margin-right:8px}
+#resultScroll td:last-child{font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+.app{width:calc(100% - 20px);padding-top:10px}
+.app .hero{padding:18px;align-items:start;flex-direction:column;gap:10px;border-radius:16px}
+.hero .hero-actions{justify-content:space-between;width:100%;flex-wrap:wrap}
+.hero .hero-logo{width:32px;height:32px}
+.hero .strings{opacity:.55}
+.app .card-main{padding:12px}
+#inputTabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#inputTabs .tab{grid-column:span 2;justify-content:center;text-align:center;min-width:0;padding:6px 2px;font-size:12px;line-height:1.3}
+#inputTabs .tab:nth-child(-n+2){grid-column:span 3;font-size:14px}
+#inputTabs .tab:nth-child(n+3) .tab-icon{display:none}
+#inputTabs .tab{min-height:42px;overflow-wrap:anywhere}
+#inputTabs .tab-copy>*:not(.tab-title){display:none}
+#fileSection:not([style*="none"]){display:block!important}
+#fileSection .dropzone{min-height:160px;padding:18px 8px;margin-bottom:10px}
+.metrics .met{min-width:0}
+.app .metrics{padding:14px 6px;flex-wrap:nowrap}
+.metrics .met:first-child{flex:1.6}
+.metrics .met .v,.metrics #nowChord{font-size:18px;overflow-wrap:anywhere}
+#transposeBar{display:flex;flex-wrap:wrap;gap:5px;padding:10px}
+#transposeBar button{min-width:33px;min-height:36px}
+#resultScroll thead{display:none}
+#resultScroll tbody,#resultScroll table{display:block}
+#resultScroll tbody tr{display:grid;grid-template-columns:1fr auto;padding:10px 12px;gap:6px;border-bottom:1px solid #deddd3}
+#resultScroll tbody td{border:0;padding:0;white-space:normal}
+#resultScroll td:first-child{font-size:12px}
+#resultScroll td:nth-child(2),#resultScroll td:nth-child(4){grid-column:1/-1}
+#resultScroll td:nth-child(3),#resultScroll .cbar{display:none}
+#resultScroll td:nth-child(5){grid-area:1/2;color:#426358;font-size:12px}
+#resultScroll .segment-edit{float:right;min-height:34px}
+}
+</style>
 </head>
 <body>
 <div class="app">
-  <header class="hero">
-      <div class="hero-left"><div class="hero-badge"><span class="dot"></span>CHORDDETECTIVE</div><h1><img class="hero-logo" src="favicon.svg" alt="" width="48" height="48"><span data-i18n="brandName">和弦侦查员</span></h1></div>
-    <div class="hero-actions"><select class="language-select" data-language-select data-i18n-aria-label="languageLabel"><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="en">English</option></select><div class="hero-status" id="status">◈ 等待操作</div></div>
-  </header>
-  <div class="cafe-discovery">
+  <header class="hero"><svg class="strings" aria-hidden="true" viewBox="0 0 1180 160" preserveAspectRatio="none"><path d="M230 210 C580 190 620 -110 1200 100" fill="none" stroke="#ffc698" opacity=".32" stroke-width="1.2"/><path d="M230 210 C580 167 620 -73 1200 72" fill="none" stroke="#ffc698" opacity=".32" stroke-width="1.2"/><path d="M230 210 C580 144 620 -36 1200 44" fill="none" stroke="#ffc698" opacity=".32" stroke-width="1.2"/><path d="M230 210 C580 121 620 1 1200 16" fill="none" stroke="#ffc698" opacity=".32" stroke-width="1.2"/><path d="M230 210 C580 98 620 38 1200 -12" fill="none" stroke="#ffc698" opacity=".32" stroke-width="1.2"/><path d="M230 210 C580 75 620 75 1200 -40" fill="none" stroke="#ffc698" opacity=".32" stroke-width="1.2"/></svg>
+      <div class="hero-left"><div class="hero-badge"><span class="dot"></span>CHORDDETECTIVE</div><h1><img class="hero-logo" src="favicon.svg" alt="" width="48" height="48"><span data-i18n="brandName">和弦侦查员</span></h1>  <div class="cafe-discovery">
     <a href="https://chord.cafe" target="_blank" rel="noopener noreferrer" data-i18n="visitCafe">逛逛 Chord.Cafe ↗</a>
     <span data-i18n="cafeDescription">找曲谱，练吉他</span>
-  </div>
+  </div></div>
+    <div class="hero-actions"><select class="language-select" data-language-select data-i18n-aria-label="languageLabel"><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="en">English</option></select><div class="hero-status" id="status">◈ 等待操作</div></div>
+  </header>
+
 
   <div class="glass card-main">
       <div class="card-num">01</div><div class="card-label" data-i18n="inputSource">输入源</div>
@@ -265,7 +366,7 @@ tbody tr.paused-row{background:rgba(167,139,250,.12);border-left-color:var(--pur
         <a class="tab tab-transpose" data-mode="transpose" href="transpose.html"><span class="tab-icon">↕</span><span class="tab-copy"><span class="tab-title" data-i18n="audioTranspose">音频转调</span><span class="tab-note" data-i18n="transposeNote">转换 · 下载 WAV</span></span></a>
       </div>
       <div id="fileSection" style="display:none">
-        <label class="dropzone" id="dropZone" for="fileInput"><input id="fileInput" type="file" accept="audio/*"><span><strong data-i18n="chooseAudio">⬆ 选择或拖入</strong><span>mp3 · wav · m4a · flac</span></span></label>
+        <label class="dropzone" tabindex="0" role="button" id="dropZone" for="fileInput"><input id="fileInput" type="file" accept="audio/*"><svg width="130" height="52" aria-hidden="true"><rect x="0" y="23.5" width="3" height="5" rx="1.5" fill="#326958"/><rect x="6" y="20.5" width="3" height="11" rx="1.5" fill="#326958"/><rect x="12" y="17.5" width="3" height="17" rx="1.5" fill="#326958"/><rect x="18" y="21.5" width="3" height="9" rx="1.5" fill="#326958"/><rect x="24" y="14.0" width="3" height="24" rx="1.5" fill="#326958"/><rect x="30" y="8.5" width="3" height="35" rx="1.5" fill="#326958"/><rect x="36" y="17.5" width="3" height="17" rx="1.5" fill="#326958"/><rect x="42" y="12.0" width="3" height="28" rx="1.5" fill="#326958"/><rect x="48" y="4.5" width="3" height="43" rx="1.5" fill="#e97043"/><rect x="54" y="13.0" width="3" height="26" rx="1.5" fill="#e97043"/><rect x="60" y="1.0" width="3" height="50" rx="1.5" fill="#e97043"/><rect x="66" y="9.0" width="3" height="34" rx="1.5" fill="#e97043"/><rect x="72" y="17.5" width="3" height="17" rx="1.5" fill="#e97043"/><rect x="78" y="10.5" width="3" height="31" rx="1.5" fill="#e97043"/><rect x="84" y="16.0" width="3" height="20" rx="1.5" fill="#326958"/><rect x="90" y="6.5" width="3" height="39" rx="1.5" fill="#326958"/><rect x="96" y="13.0" width="3" height="26" rx="1.5" fill="#326958"/><rect x="102" y="18.0" width="3" height="16" rx="1.5" fill="#326958"/><rect x="108" y="21.5" width="3" height="9" rx="1.5" fill="#326958"/><rect x="114" y="17.5" width="3" height="17" rx="1.5" fill="#326958"/><rect x="120" y="22.0" width="3" height="8" rx="1.5" fill="#326958"/><rect x="126" y="24.0" width="3" height="4" rx="1.5" fill="#326958"/></svg><span><strong data-i18n="chooseAudio">⬆ 选择或拖入</strong><span>mp3 · wav · m4a · flac</span></span></label>
         <div class="meta" id="fileInfo"><strong>—</strong><span data-i18n="noFile">未选择文件</span></div>
         <div class="saved-row"><select id="savedSongs"><option value="" data-i18n="songHistory">本地歌曲历史</option></select><button class="mini-btn" id="deleteSaved" type="button" data-i18n-title="deleteRecord" title="删除记录" disabled>×</button></div>
         <div class="storage-feedback"><span id="saveStatus" role="status" aria-live="polite"></span><button id="clearHistory" type="button" data-i18n="clearHistory">清空本地历史</button></div>
@@ -304,7 +405,7 @@ tbody tr.paused-row{background:rgba(167,139,250,.12);border-left-color:var(--pur
 
   <div class="results-panel">
     <div id="resultTools"></div>
-    <div class="res-hdr"><h2 data-i18n="results">识别结果</h2><span class="cnt" id="resultCount">0 段</span></div>
+    <div class="res-hdr"><h2 data-i18n="results">识别结果</h2><span class="cnt" id="resultCount">0 段</span><button id="reviewOnly" aria-pressed="false"></button></div>
     <div class="transpose-bar" id="transposeBar"><span class="tx-label" data-i18n="transpose">变调</span><button class="tx-btn" data-d="-6">−6</button><button class="tx-btn" data-d="-5">−5</button><button class="tx-btn" data-d="-4">−4</button><button class="tx-btn" data-d="-3">−3</button><button class="tx-btn" data-d="-2">−2</button><button class="tx-btn" data-d="-1">−1</button><button class="tx-btn on" data-d="0">0</button><button class="tx-btn" data-d="1">+1</button><button class="tx-btn" data-d="2">+2</button><button class="tx-btn" data-d="3">+3</button><button class="tx-btn" data-d="4">+4</button><button class="tx-btn" data-d="5">+5</button><button class="tx-btn" data-d="6">+6</button><span class="tx-val" id="txVal">±0</span></div>
     <div class="conf-bar" id="confBar"><span class="conf-label" data-i18n="minimumConfidence">最低可信度</span><input type="range" id="confRange" min="0" max="100" value="0" step="5"><span class="conf-val" id="confVal">0%</span></div>
     <div class="res-wrap" id="resultScroll"><table><thead><tr><th data-i18n="time">时间</th><th data-i18n="chord">和弦</th><th data-i18n="root">根音</th><th data-i18n="notes">音符</th><th data-i18n="confidence">可信度</th></tr></thead><tbody id="resultBody"></tbody></table><div class="empty" id="emptyState">点击开始监听 → 弹奏和弦</div></div>
@@ -324,7 +425,7 @@ tbody tr.paused-row{background:rgba(167,139,250,.12);border-left-color:var(--pur
 <script>
 ChordI18n.register({
   en: {
-    review:"Review", reanalyze:"Reanalyze", confirmAnalyze:"Reanalyzing replaces saved edits. Continue?",
+    review:"Review", reviewOnly:"Review only", reanalyze:"Reanalyze", confirmAnalyze:"Reanalyzing replaces saved edits. Continue?",
     pageTitle:"ChordDetective · Chord Detection", brandName:"ChordDetective", heroSub:"Detect chords from uploaded songs or your microphone with Spotify Basic Pitch and FFT chroma.", languageLabel:"Language",
     inputSource:"Input source", microphone:"Microphone", micNote:"Live · Default", fileUpload:"Upload file", fileNote:"Fast analysis · Low resources", stemSeparation:"AI stem separation", demucsNote:"Demucs · High resources", audioTranspose:"Audio transposer", transposeNote:"Convert · Download WAV",
     chooseAudio:"⬆ Choose or drop audio", noFile:"No file selected", songHistory:"Local song history", deleteRecord:"Delete saved song", reduceVocals:"Quick vocal reduction", aiEngine:"AI engine", loadModel:"◆ Load model (725KB)", modelReady:"Model ready",
@@ -339,7 +440,7 @@ ChordI18n.register({
     loading:"Loading...", ready:"✓ Ready", failed:"Failed: {message}", emptyMic:"Press Start Listening → play a chord", emptyFile:"Upload a song to begin"
   },
   "zh-CN": {
-    review:"建议复核", reanalyze:"重新识别", confirmAnalyze:"重新识别会覆盖已保存的修改，继续吗？",
+    review:"建议复核", reviewOnly:"只看待复核", reanalyze:"重新识别", confirmAnalyze:"重新识别会覆盖已保存的修改，继续吗？",
     pageTitle:"ChordDetective / 和弦侦查员", brandName:"和弦侦查员", heroSub:"上传歌曲或麦克风实时检测和弦。Spotify Basic Pitch + FFT chroma 双引擎。", languageLabel:"语言",
     inputSource:"输入源", microphone:"麦克风", micNote:"实时 · 默认", fileUpload:"文件上传", fileNote:"快速分析 · 低资源", stemSeparation:"AI 音轨分离", demucsNote:"Demucs · 高资源", audioTranspose:"音频转调", transposeNote:"转换 · 下载 WAV",
     chooseAudio:"⬆ 选择或拖入", noFile:"未选择文件", songHistory:"本地歌曲历史", deleteRecord:"删除记录", reduceVocals:"快速降低人声", aiEngine:"AI 引擎", loadModel:"◆ 加载模型 (725KB)", modelReady:"模型已就绪",
@@ -354,7 +455,7 @@ ChordI18n.register({
     loading:"加载中...", ready:"✓ 就绪", failed:"失败: {message}", emptyMic:"点击开始监听 → 弹奏和弦", emptyFile:"上传歌曲开始分析"
   },
   "zh-TW": {
-    review:"建議複核", reanalyze:"重新識別", confirmAnalyze:"重新識別會覆蓋已儲存的修改，繼續嗎？",
+    review:"建議複核", reviewOnly:"只看待複核", reanalyze:"重新識別", confirmAnalyze:"重新識別會覆蓋已儲存的修改，繼續嗎？",
     pageTitle:"ChordDetective / 和弦偵查員", brandName:"和弦偵查員", heroSub:"上傳歌曲或麥克風實時檢測和弦。Spotify Basic Pitch + FFT chroma 雙引擎。", languageLabel:"語言",
     inputSource:"輸入源", microphone:"麥克風", micNote:"實時 · 默認", fileUpload:"文件上傳", fileNote:"快速分析 · 低資源", stemSeparation:"AI 音軌分離", demucsNote:"Demucs · 高資源", audioTranspose:"音頻轉調", transposeNote:"轉換 · 下載 WAV",
     chooseAudio:"⬆ 選擇或拖入", noFile:"未選擇文件", songHistory:"本地歌曲歷史", deleteRecord:"刪除記錄", reduceVocals:"快速降低人聲", aiEngine:"AI 引擎", loadModel:"◆ 加載模型 (725KB)", modelReady:"模型已就緒",
@@ -508,6 +609,7 @@ async function analyzeFile(){
 }
 
 function showSkeleton(){
+  document.querySelector(".app").classList.add("has-results");
   $("emptyState").style.display="none";const sk=$("skeletonBody")||(()=>{const d=document.createElement("div");d.id="skeletonBody";$("resultBody").parentNode.insertBefore(d,$("resultBody"));$("resultBody").style.display="none";return d})();
   sk.innerHTML="";for(let i=0;i<5;i++){sk.innerHTML+=`<div class="skeleton-row"><div></div><div></div><div></div><div></div><div></div></div>`}}
 function updateSkeleton(pct){const sk=$("skeletonBody");if(sk)sk.style.opacity=Math.max(.3,1-pct/100)}
@@ -516,9 +618,10 @@ function hideSkeleton(){const sk=$("skeletonBody");if(sk){sk.remove();$("resultB
 // ============ UI ============
 function resizeCanvas(){const box=$("canvasBox"),c=$("waveCanvas");
   const hasAudio=S.buf||S.micListening;
+  document.querySelector(".app").classList.toggle("has-track",!!hasAudio);
   box.style.display=hasAudio?"block":"none";
   c.width=box.clientWidth;
-  const h=hasAudio?Math.max(120,Math.round(box.clientWidth*.18)):0;
+  const h=hasAudio?Math.min(160,Math.max(120,Math.round(box.clientWidth*.18))):0;
   c.height=h;c.style.height=h+'px';
   $("waveCtrls").style.display=(hasAudio&&!S.micListening)?"block":"none";
   $("waveLeg").style.display=hasAudio?"flex":"none";
@@ -529,7 +632,22 @@ function resizeCanvas(){const box=$("canvasBox"),c=$("waveCanvas");
   drawWaveform()}
 function tr(pc){return((pc+S.transpose)%12+12)%12}
 function displayChord(chord){return ToolCore.transposeChordName(chord,S.transpose,$("notationSelect").value==="flat")}
+const reviewButton=$("reviewOnly");
+const needsReview=r=>!r.edited&&r.chord.confidence<.65;
+function matchesFilter(r,threshold){
+  return reviewButton.getAttribute("aria-pressed")==="true"?needsReview(r):(r.chord.confidence??0)>=threshold;
+}
+reviewButton.onclick=()=>{
+  reviewButton.setAttribute("aria-pressed",String(reviewButton.getAttribute("aria-pressed")!=="true"));
+  renderRes();drawWaveform();$("resultScroll").scrollTop=0;
+};
 function renderRes(){
+  document.querySelector(".app").classList.toggle("has-results",!!(S.res.length||S.resultsReady||S.micListening));
+  const count=S.res.filter(needsReview).length;
+  reviewButton.disabled=!count;
+  if(!count)reviewButton.setAttribute("aria-pressed","false");
+  reviewButton.textContent=t("reviewOnly")+" · "+count;
+  $("confRange").disabled=reviewButton.getAttribute("aria-pressed")==="true";
   chordPlayback.refresh();
   resultEditor?.update();
   const tb=$("resultBody"),n=$("notationSelect").value==="flat"?NF:NS;tb.innerHTML="";
@@ -538,7 +656,7 @@ function renderRes(){
   const key=Harmony.songKey(S.res);
   $("keyGuess").textContent=key?t("keyValue",{note:displayChord(key)}):"—";
   $("reanalyze").hidden=!(S.mode==="file" && S.buf && S.resultsReady);
-  const filtered=S.res.filter(r=>(r.chord.confidence??0)>=thresh);
+  const filtered=S.res.filter(r=>matchesFilter(r,thresh));
   if(filtered.length===0){$("emptyState").textContent=S.res.length?(thresh>0?t("noChordConfidence",{pct:Math.round(thresh*100)}):t("noChords")):t(S.resultsReady?"noChords":S.mode==="mic"?"emptyMic":"emptyFile");$("emptyState").style.display="block";$("resultCount").textContent=t("filteredSegments",{shown:0,total:S.res.length});return}
   $("emptyState").style.display="none";$("resultCount").textContent=filtered.length===S.res.length?t("segments",{count:S.res.length}):t("filteredSegments",{shown:filtered.length,total:S.res.length});
   for(const r of filtered){const trEl=document.createElement("tr");const st=typeof r.st==="number"?r.st:(r.start||0),en=typeof r.en==="number"?r.en:(r.end||0);
@@ -546,10 +664,12 @@ function renderRes(){
     const expected=chordExpected(r.chord),missing=expected.filter(ep=>!r.pcs.some(p=>((p%12)+12)%12===((ep%12)+12)%12));
     const isExpected=p=>expected.some(ep=>((p%12)+12)%12===((ep%12)+12)%12);
     const matched=r.pcs.filter(isExpected),extra=r.pcs.filter(p=>!isExpected(p));
-    trEl.innerHTML=`<td>${ftExact(st)} – ${ftExact(en)}</td><td><span class="chord">${displayChord(r.chord)}</span>${!r.edited&&r.chord.confidence<.65?'<span class="review-flag">'+t("review")+'</span>':""}</td><td>${n[tr(r.chord.root)]}</td><td><div class="notes">${matched.map(p=>`<span class="note">${n[tr(p)]}</span>`).join("")}${extra.map(p=>`<span class="note-extra">${n[tr(p)]}</span>`).join("")}${missing.map(p=>`<span class="note-miss">${n[tr(p)]}</span>`).join("")}</div></td><td><div class="cbar"><div class="cbar-fill" style="width:${Math.round((r.chord.confidence??0)*100)}%"></div></div></td>`;
+    trEl.innerHTML=`<td>${ftExact(st)} – ${ftExact(en)}</td><td><span class="chord">${displayChord(r.chord)}</span>${needsReview(r)?'<span class="review-flag">'+t("review")+'</span>':""}</td><td>${n[tr(r.chord.root)]}</td><td><div class="notes">${matched.map(p=>`<span class="note">${n[tr(p)]}</span>`).join("")}${extra.map(p=>`<span class="note-extra">${n[tr(p)]}</span>`).join("")}${missing.map(p=>`<span class="note-miss">${n[tr(p)]}</span>`).join("")}</div></td><td><div class="cbar"><div class="cbar-fill" style="width:${Math.round((r.chord.confidence??0)*100)}%"></div></div>${Math.round((r.chord.confidence??0)*100)}%</td>`;
     resultEditor?.row(trEl,r,S.res.indexOf(r));
     trEl.addEventListener("click",()=>{if(S.buf)seekTo(st)});tb.appendChild(trEl)}
-  const f=S.res[S.res.length-1];if(f){$("nowChord").textContent=displayChord(f.chord);$("nowNoteCount").textContent=t("noteUnits",{count:f.pcs.length})}
+  const position=S.playing?S.ctx.currentTime-S.sa:S.pa;
+  const f=S.buf?(position>0?S.res.find(r=>position>=r.st&&position<r.en):S.res[0]):S.res.at(-1);
+  if(f){$("nowChord").textContent=displayChord(f.chord);$("nowNoteCount").textContent=t("noteUnits",{count:f.pcs.length})}
   if(S.buf&&(S.playing||S.pa>0))syncActiveRow(S.playing?S.ctx.currentTime-S.sa:S.pa,!S.playing,false)}
 
 function drawWaveform(){
@@ -565,26 +685,57 @@ function drawWaveform(){
     ctx.beginPath();ctx.strokeStyle="rgba(35,84,72,0.12)";ctx.lineWidth=.5;ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.stroke();
     // Draw chord segments from mic results
     if(S.res.length){
-      const totalDu=(S.res[S.res.length-1].en-S.res[0].st)+.5;
-      for(const r of S.res){const x1=((r.st-S.res[0].st)/totalDu)*w,x2=((r.en-S.res[0].st)/totalDu)*w;ctx.fillStyle="rgba(35,84,72,0.06)";ctx.fillRect(x1,0,Math.max(x2-x1,1),h)}
+      const totalDu=(S.res.at(-1).end-S.res[0].start)+.5;
+      for(const r of S.res){const x1=((r.start-S.res[0].start)/totalDu)*w,x2=((r.end-S.res[0].start)/totalDu)*w;ctx.fillStyle="rgba(35,84,72,0.06)";ctx.fillRect(x1,0,Math.max(x2-x1,1),h)}
     }
     return;
   }
 
-  const mono=S.buf?mixMono(S.buf):null;if(!mono)return;const du=mono.length/S.buf.sampleRate;
+  if(!S.buf)return;
+  const du=S.buf.duration;
   const thresh=parseInt($("confRange").value)/100;
-  const visible=S.res.filter(r=>(r.chord.confidence??0)>=thresh);
-  for(const r of visible){const x1=(r.st/du)*w,x2=(r.en/du)*w;ctx.fillStyle="rgba(35,84,72,0.06)";ctx.fillRect(x1,0,x2-x1,h)}
-  for(const r of visible){const x1=(r.st/du)*w;ctx.beginPath();ctx.strokeStyle="rgba(35,84,72,0.20)";ctx.lineWidth=.8;ctx.setLineDash([4,10]);ctx.moveTo(x1,0);ctx.lineTo(x1,h);ctx.stroke();ctx.setLineDash([])}
-  const step=Math.max(1,Math.floor(mono.length/w));ctx.lineWidth=1.3;ctx.shadowColor="#235448";ctx.shadowBlur=6;
-  ctx.beginPath();ctx.strokeStyle="rgba(35,84,72,0.85)";for(let x=0;x<w;x++){let mx=0;const st=x*step;for(let i=0;i<step&&st+i<mono.length;i++)mx=Math.max(mx,mono[st+i]);const y=h/2-mx*h/2*.8;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke();ctx.shadowBlur=0;
-  ctx.beginPath();ctx.strokeStyle="rgba(35,84,72,0.12)";ctx.lineWidth=.5;ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.stroke()}
+  const visible=S.res.filter(r=>matchesFilter(r,thresh));
+  for(const r of visible){
+    const x=r.st/du*w,width=Math.max(1,(r.en-r.st)/du*w);
+    ctx.fillStyle=needsReview(r)?"#f3a66038":"#2354480f";
+    ctx.fillRect(x,0,width,h);
+    ctx.fillStyle=needsReview(r)?"#cb582a":"#295e50";
+    ctx.fillRect(x,0,Math.max(1,width-1),3);
+    const label=displayChord(r.chord);
+    ctx.font="bold 13px system-ui";
+    if(width>ctx.measureText(label).width+15)ctx.fillText(label,x+7,23);
+  }
+  // Cache peaks across filter changes without retaining the source audio.
+  if(!wavePeaks.has(S.buf)||wavePeaks.get(S.buf).width!==w){
+    const mono=mixMono(S.buf),peaks=[];
+    for(let x=0;x<w;x+=3){
+      let peak=0;
+      const end=Math.min(mono.length,Math.floor((x+3)*mono.length/w));
+      for(let i=Math.floor(x*mono.length/w);i<end;i++)peak=Math.max(peak,Math.abs(mono[i]));
+      peaks.push(peak);
+    }
+    wavePeaks.set(S.buf,{width:w,peaks});
+  }
+  ctx.fillStyle="#296352";
+  wavePeaks.get(S.buf).peaks.forEach((v,i)=>{
+    const height=Math.max(2,Math.min(1,v)*(h-56));
+    ctx.fillRect(i*3,(h-height)/2+7,2,height);
+  });
+}
+const wavePeaks=new WeakMap();
+if("IntersectionObserver" in window){
+  const playerVisibility=new IntersectionObserver(([entry])=>{
+    $("floatBtn").hidden=entry.boundingClientRect.bottom>=0;
+  });
+  playerVisibility.observe($("waveCtrls"));
+}
 
 function seekTo(t){if(!S.buf)return;playAt(t)}
 function upPh(){const el=(S.playing?cl(S.ctx.currentTime-S.sa,0,S.buf.duration):S.pa),du=S.buf.duration,pr=cl(el/du,0,1),box=$("canvasBox"),ph=$("playhead"),tt=$("timeTooltip");
   ph.style.left=pr*box.clientWidth+"px";ph.style.opacity="1";tt.textContent=ftExact(el);tt.style.left=ph.style.left;tt.style.opacity="1";
   let found=false;
   for(const r of S.res){if(el>=r.st&&el<r.en){const n=$("notationSelect").value==="flat"?NF:NS;$("nowChord").textContent=displayChord(r.chord);$("nowNoteCount").textContent=t("noteUnits",{count:r.pcs.length});found=true;break}}
+  if(!found){$("nowChord").textContent="—";$("nowNoteCount").textContent="—"}
   syncActiveRow(el,!S.playing,true);
   if(S.playing){S.raf=requestAnimationFrame(upPh);$("liveDot").classList.add("on")}else{$("liveDot").classList.remove("on")}}
 function syncActiveRow(el,paused,autoScroll){const rows=$("resultBody").querySelectorAll("tr");let active=null,next=null;
@@ -633,7 +784,7 @@ function makeVocalReducedBuffer(source){
   Harmony.reduceCenter(source.getChannelData(0),source.getChannelData(1),out.getChannelData(0),source.sampleRate);
   return out;
 }
-function beginFileLoad(){const token=fileTasks.next();cancelAnalysis();resultEditor?.reset();resultEditor?.busy(true);fileDecoding=true;saveVersion++;saveFeedback("");stopPlay(true);stopMic();setStatus("statusDecoding");return token}
+function beginFileLoad(){reviewButton.setAttribute("aria-pressed","false");const token=fileTasks.next();cancelAnalysis();resultEditor?.reset();resultEditor?.busy(true);fileDecoding=true;saveVersion++;saveFeedback("");stopPlay(true);stopMic();setStatus("statusDecoding");return token}
 function fileLoadFailed(error,token){if(!fileTasks.current(token))return;fileDecoding=false;resultEditor?.busy(false);setStatus(["fileTooLarge","audioTooLong"].includes(error.message)?error.message:"decodingFailed");console.warn(error)}
 async function loadSongRecord(song,save=true,token=beginFileLoad()){
   if(!song?.audioData||!fileTasks.current(token))return;
@@ -683,10 +834,11 @@ function showInputMode(mode,updateUrl=true){const tab=$("inputTabs").querySelect
   $("inputTabs").querySelectorAll(".tab").forEach(t=>t.classList.remove("on"));tab.classList.add("on");S.mode=mode;
   if(updateUrl){const url=new URL(location.href);url.searchParams.set("mode",mode);history.replaceState(null,"",url)}
   if(S.mode==="file"){$("fileSection").style.display="block";$("micSection").classList.remove("show");$("fileCards").style.display="";stopMic();if(S.buf)$("floatBtn").style.display="flex";resizeCanvas()}
-  else{$("fileSection").style.display="none";$("micSection").classList.add("show");$("fileCards").style.display="none";S.buf=null;S.res=[];renderRes();$("floatBtn").style.display="none";resizeCanvas()}}
+  else{$("fileSection").style.display="none";$("micSection").classList.add("show");$("fileCards").style.display="none";S.buf=null;S.res=[];S.resultsReady=false;renderRes();$("floatBtn").style.display="none";resizeCanvas()}}
 $("inputTabs").addEventListener("click",e=>{const tab=e.target.closest(".tab");if(!tab)return;if(tab.matches("a[href]")){stopMic();return}showInputMode(tab.dataset.mode)});
 $("fileInput").addEventListener("change",e=>{if(e.target.files[0])handleFile(e.target.files[0])});
-const dz=$("dropZone");dz.addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("drag")});dz.addEventListener("dragleave",()=>dz.classList.remove("drag"));
+const dz=$("dropZone");dz.addEventListener("keydown",e=>{if(e.target===dz&&["Enter"," "].includes(e.key)){e.preventDefault();$("fileInput").click()}});
+dz.addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("drag")});dz.addEventListener("dragleave",()=>dz.classList.remove("drag"));
 dz.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("drag");if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0])});
 $("loadModelBtn").addEventListener("click",()=>S.ml?analyzeFile():loadModel());
 $("playBtn").addEventListener("click",()=>{if(S.playing)stopPlay();else playAt(S.pa||0)});$("micBtn").addEventListener("click",toggleMic);
@@ -702,9 +854,9 @@ $("reanalyze").addEventListener("click",()=>{
 $("vocalReduce").addEventListener("change",e=>{
   if(!modelLoading&&!analysisRunning&&!fileDecoding&&allowReanalysis())setVocalReduction(e.target.checked);else e.target.checked=S.vocalReduced;
 });
-$("notationSelect").addEventListener("change",renderRes);
+$("notationSelect").addEventListener("change",()=>{renderRes();drawWaveform()});
 $("confRange").addEventListener("input",()=>{const pct=$("confRange").value;$("confVal").textContent=pct+"%";$("confRange").style.setProperty("--slider-pct",pct+"%");renderRes();drawWaveform()});
-$("transposeBar").addEventListener("click",e=>{const btn=e.target.closest(".tx-btn");if(!btn)return;S.transpose=parseInt(btn.dataset.d);$("transposeBar").querySelectorAll(".tx-btn").forEach(b=>b.classList.toggle("on",b===btn));$("txVal").textContent=S.transpose===0?"±0":(S.transpose>0?"+"+S.transpose:S.transpose);renderRes();drawWaveform()});
+$("transposeBar").addEventListener("click",e=>{const btn=e.target.closest(".tx-btn");if(!btn)return;S.transpose=parseInt(btn.dataset.d);drawWaveform();$("transposeBar").querySelectorAll(".tx-btn").forEach(b=>b.classList.toggle("on",b===btn));$("txVal").textContent=S.transpose===0?"±0":(S.transpose>0?"+"+S.transpose:S.transpose);renderRes();drawWaveform()});
 $("waveCanvas").addEventListener("click",e=>{if(!S.buf)return;const r=e.target.getBoundingClientRect();playAt((e.clientX-r.left)/r.width*S.buf.duration)});
 resultEditor=ToolEditor.mount($("resultTools"),{
   get:()=>S.res.map(row=>({...row,start:row.st??row.start??0,end:row.en??row.end??0})),
