@@ -959,7 +959,12 @@ async function loadModel(force=false){
 function showInputMode(mode,updateUrl=true){const tab=$("inputTabs").querySelector(`[data-mode="${mode}"]`);if(!tab||!["mic","file"].includes(mode))return;
   if(mode!==S.mode){stems=null;fileTasks.next();fileDecoding=false;cancelAnalysis();resultEditor?.reset();stopPlay(true)}
   $("inputTabs").querySelectorAll(".tab").forEach(t=>t.classList.remove("on"));tab.classList.add("on");S.mode=mode;
-  if(updateUrl){const url=new URL(location.href);url.searchParams.set("mode",mode);history.replaceState(null,"",url)}
+  if(updateUrl){
+    const url=new URL(location.href);
+    url.searchParams.set("mode",mode);
+    history.replaceState(null,"",url);
+    window.dispatchEvent(new Event("chorddetective:mode"));
+  }
   if(S.mode==="file"){$("fileSection").style.display="block";$("micSection").classList.remove("show");$("fileCards").style.display="";stopMic();if(S.buf)$("floatBtn").style.display="flex";resizeCanvas()}
   else{$("fileSection").style.display="none";$("micSection").classList.add("show");$("fileCards").style.display="none";S.buf=null;S.res=[];S.resultsReady=false;renderRes();$("floatBtn").style.display="none";resizeCanvas()}}
 $("inputTabs").addEventListener("click",e=>{const tab=e.target.closest(".tab");if(!tab)return;if(tab.matches("a[href]")){stopMic();return}showInputMode(tab.dataset.mode)});
