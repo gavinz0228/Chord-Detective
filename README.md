@@ -12,7 +12,7 @@ Audio processing runs on the user's device. File recognition keeps song history 
 | --- | --- | --- |
 | Song chords | `index.html?mode=file` | Reads a recording, finds chord segments, and supports editing and JSON/CSV/TXT export. This is the default tool. |
 | Live instrument | `index.html?mode=mic` | Uses microphone input for live chord suggestions. |
-| Vocals & accompaniment | `index_demucs.html` | Separates a recording with Demucs, then detects chords in the selected stem. |
+| High precision | `index.html?mode=file&quality=high` | Separates vocals and drums, analyzes accompaniment with bass, and offers individual track playback. |
 | Audio transposer | `transpose.html` | Shifts a recording by −12 to +12 semitones and exports WAV. |
 | Hum to melody | `melody.html` | Records up to 60 seconds of a single melody, supports note editing and optional timing quantization, and exports MIDI. |
 
@@ -57,7 +57,8 @@ Song history is stored in IndexedDB on the current origin and browser profile. I
 
 ```text
 index.html                 Song/live recognition, waveform and transport
-index_demucs.html          Stem separation and selected-stem recognition
+precision.js               On-demand Demucs separation and chord recognition
+index_demucs.html          Redirect for old bookmarks (standalone fallback with ?standalone)
 transpose.html             Actual audio pitch shifting and WAV export
 melody.html / melody.js     Humming UI, microphone capture and note editing
 melody-core.mjs             Pitch detection, segmentation, timing and MIDI

@@ -344,7 +344,38 @@ body{background:#f6f4ee}
 #resultScroll .segment-edit{float:right;min-height:34px}
 }
 </style>
-</head>
+<style>
+#inputTabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+#inputTabs .tab:nth-child(n){grid-column:auto}
+#fileSection .methods{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px;text-align:left}
+.methods button{position:relative;text-align:left;padding:15px 18px;border:1px solid #d6ded7;border-radius:13px;background:#fff;color:#214e41;cursor:pointer;line-height:1.5}
+.methods button[aria-pressed=true]{background:#eef6f0;border-color:#25624e;box-shadow:inset 0 0 0 1px #25624e}
+.methods button b{font-size:16px}
+.methods button b:before{content:"";display:inline-block;border-radius:50%;width:14px;height:14px;margin-right:8px;border:1px solid #85a296;vertical-align:-1px}
+.methods button[aria-pressed=true] b:before{background:currentColor;box-shadow:inset 0 0 0 3px white}
+.methods small{display:block;font-size:13px;color:#51645c;margin-top:5px}
+#preciseMode{color:#a63c19;border-color:#edb295;background:#fff8f1}
+#preciseMode[aria-pressed=true]{border-color:#c94b21;box-shadow:inset 0 0 0 1px #c94b21;background:#fff0e3}
+.methods em{display:inline-block;margin-left:8px;font-weight:600;font-style:normal;font-size:12px;background:#bf481e;color:white;border-radius:5px;padding:2px 7px}
+#fileSection .dropzone{grid-row:2/8}
+#upgrade,#precisionStart{background:#ba431a;border:none;color:white;padding:12px 16px;font-size:14px;font-weight:700;cursor:pointer;border-radius:10px}
+#upgrade{margin:14px 18px 0}
+#fileSection .precision-tools{grid-column:1/-1;text-align:left;margin-top:10px}
+#stemPanel{margin-top:12px;color:#214e41}
+#stemPanel summary{cursor:pointer;font-weight:bold}
+#stemPanel select{width:auto;margin:8px 0}
+#precisionProgress{margin:8px 0;color:#86401e;font-size:14px}
+#precisionStart:disabled{opacity:.65}
+.app.precise #fileSection .tool-notice,.app.precise .vocal-tools,.app.precise #fileCards,.app.precise #upgrade{display:none!important}
+@media(max-width:760px){
+#inputTabs{grid-template-columns:1fr 1fr}
+#fileSection .methods{gap:7px}
+.methods button{padding:10px}
+.methods button b{font-size:14px}
+.methods small{font-size:12px}
+.methods em{display:block;width:fit-content;margin:4px 0 0}
+}
+</style></head>
 <body>
 <div class="app">
   <header class="hero"><svg class="strings" aria-hidden="true" viewBox="0 0 1180 160" preserveAspectRatio="none"><path d="M230 210 C580 190 620 -110 1200 100" fill="none" stroke="#ffc698" opacity=".32" stroke-width="1.2"/><path d="M230 210 C580 167 620 -73 1200 72" fill="none" stroke="#ffc698" opacity=".32" stroke-width="1.2"/><path d="M230 210 C580 144 620 -36 1200 44" fill="none" stroke="#ffc698" opacity=".32" stroke-width="1.2"/><path d="M230 210 C580 121 620 1 1200 16" fill="none" stroke="#ffc698" opacity=".32" stroke-width="1.2"/><path d="M230 210 C580 98 620 38 1200 -12" fill="none" stroke="#ffc698" opacity=".32" stroke-width="1.2"/><path d="M230 210 C580 75 620 75 1200 -40" fill="none" stroke="#ffc698" opacity=".32" stroke-width="1.2"/></svg>
@@ -361,17 +392,29 @@ body{background:#f6f4ee}
       <div class="tabs melody-tool-nav" id="inputTabs">
         <button class="tab on" type="button" data-mode="mic"><span class="tab-icon">🎤</span><span class="tab-copy"><span class="tab-title" data-i18n="microphone">麦克风</span><span class="tab-note" data-i18n="micNote">实时 · 默认</span></span></button>
         <button class="tab" type="button" data-mode="file"><span class="tab-icon">♪</span><span class="tab-copy"><span class="tab-title" data-i18n="fileUpload">文件上传</span><span class="tab-note" data-i18n="fileNote">快速分析 · 低资源</span></span></button>
-        <a class="tab tab-demucs" data-mode="demucs" href="index_demucs.html"><span class="tab-icon">◆</span><span class="tab-copy"><span class="tab-title" data-i18n="stemSeparation">AI 音轨分离</span><span class="tab-note" data-i18n="demucsNote">Demucs · 高资源</span></span></a>
         <a class="tab" data-mode="melody" href="melody.html"><span class="tab-icon" aria-hidden="true">♫</span><span class="tab-copy"><span class="tab-title" data-i18n="humMelody">哼唱转旋律</span><span class="tab-note" data-i18n="humMelodyNote">把哼唱变成音符</span></span></a>
         <a class="tab tab-transpose" data-mode="transpose" href="transpose.html"><span class="tab-icon">↕</span><span class="tab-copy"><span class="tab-title" data-i18n="audioTranspose">音频转调</span><span class="tab-note" data-i18n="transposeNote">转换 · 下载 WAV</span></span></a>
       </div>
       <div id="fileSection" style="display:none">
+        <div class="methods">
+          <button id="quickMode" type="button" aria-pressed="true"><b data-i18n="quickTitle"></b><small data-i18n="quickHelp"></small></button>
+          <button id="preciseMode" type="button" aria-pressed="false"><b data-i18n="preciseTitle"></b><em data-i18n="recommended"></em><small data-i18n="preciseHelp"></small></button>
+        </div>
         <label class="dropzone" tabindex="0" role="button" id="dropZone" for="fileInput"><input id="fileInput" type="file" accept="audio/*"><svg width="130" height="52" aria-hidden="true"><rect x="0" y="23.5" width="3" height="5" rx="1.5" fill="#326958"/><rect x="6" y="20.5" width="3" height="11" rx="1.5" fill="#326958"/><rect x="12" y="17.5" width="3" height="17" rx="1.5" fill="#326958"/><rect x="18" y="21.5" width="3" height="9" rx="1.5" fill="#326958"/><rect x="24" y="14.0" width="3" height="24" rx="1.5" fill="#326958"/><rect x="30" y="8.5" width="3" height="35" rx="1.5" fill="#326958"/><rect x="36" y="17.5" width="3" height="17" rx="1.5" fill="#326958"/><rect x="42" y="12.0" width="3" height="28" rx="1.5" fill="#326958"/><rect x="48" y="4.5" width="3" height="43" rx="1.5" fill="#e97043"/><rect x="54" y="13.0" width="3" height="26" rx="1.5" fill="#e97043"/><rect x="60" y="1.0" width="3" height="50" rx="1.5" fill="#e97043"/><rect x="66" y="9.0" width="3" height="34" rx="1.5" fill="#e97043"/><rect x="72" y="17.5" width="3" height="17" rx="1.5" fill="#e97043"/><rect x="78" y="10.5" width="3" height="31" rx="1.5" fill="#e97043"/><rect x="84" y="16.0" width="3" height="20" rx="1.5" fill="#326958"/><rect x="90" y="6.5" width="3" height="39" rx="1.5" fill="#326958"/><rect x="96" y="13.0" width="3" height="26" rx="1.5" fill="#326958"/><rect x="102" y="18.0" width="3" height="16" rx="1.5" fill="#326958"/><rect x="108" y="21.5" width="3" height="9" rx="1.5" fill="#326958"/><rect x="114" y="17.5" width="3" height="17" rx="1.5" fill="#326958"/><rect x="120" y="22.0" width="3" height="8" rx="1.5" fill="#326958"/><rect x="126" y="24.0" width="3" height="4" rx="1.5" fill="#326958"/></svg><span><strong data-i18n="chooseAudio">⬆ 选择或拖入</strong><span>mp3 · wav · m4a · flac</span></span></label>
         <div class="meta" id="fileInfo"><strong>—</strong><span data-i18n="noFile">未选择文件</span></div>
         <div class="saved-row"><select id="savedSongs"><option value="" data-i18n="songHistory">本地歌曲历史</option></select><button class="mini-btn" id="deleteSaved" type="button" data-i18n-title="deleteRecord" title="删除记录" disabled>×</button></div>
         <div class="storage-feedback"><span id="saveStatus" role="status" aria-live="polite"></span><button id="clearHistory" type="button" data-i18n="clearHistory">清空本地历史</button></div>
         <p class="tool-notice" data-i18n="fileLimits">支持最大 64MB、15 分钟以内的音频。</p>
         <div class="vocal-tools"><label class="vocal-toggle"><input id="vocalReduce" type="checkbox" disabled><span data-i18n="reduceVocals">快速降低人声</span></label><button id="reanalyze" class="mini-btn" hidden data-i18n="reanalyze">重新识别</button></div>
+        <div class="precision-tools" id="precisionTools" hidden>
+          <button id="precisionStart" type="button" data-i18n="runPrecise"></button>
+          <div id="precisionProgress" role="status"></div>
+          <details id="stemPanel" hidden><summary data-i18n="listenStems"></summary>
+            <select id="stemChoice" data-i18n-aria-label="listenStems">
+              <option value="original" data-i18n="sourceTrack"></option><option value="other" data-i18n="otherTrack"></option><option value="vocals" data-i18n="voiceTrack"></option><option value="bass" data-i18n="bassTrack"></option><option value="drums" data-i18n="drumTrack"></option>
+            </select>
+          </details>
+        </div>
         <div class="recognition-preparation" id="fileCards" role="status" aria-live="polite">
           <div>
             <button class="btn btn-full btn-model" id="loadModelBtn" data-i18n="loadModel" hidden>重试识别准备</button>
@@ -382,7 +425,6 @@ body{background:#f6f4ee}
       <div class="mic-zone show" id="micSection"><button class="mic-btn" id="micBtn">🎤 开始监听</button><div class="mic-info" id="micStatus" data-i18n="micHelp">点击按钮，弹奏和弦即可识别</div></div>
       <details class="tool-details"><summary data-i18n="advancedSettings">高级设置</summary><select id="notationSelect"><option value="sharp" data-i18n="sharpNotation">升号 C C# D...</option><option value="flat" data-i18n="flatNotation">降号 C Db D...</option></select></details>
       <p class="tool-notice" data-i18n="privacyNotice">音频在本机处理；歌曲和结果会保存在此浏览器，可在历史记录中删除。识别仅供参考，请试听校对。</p>
-      <p class="tool-hint"><a href="index_demucs.html" data-i18n="separationHint">人声干扰识别？试试分离伴奏后分析 →</a></p>
       <details class="tool-details"><summary data-i18n="technicalDetails">技术说明</summary><p data-i18n="technicalCopy">文件识别使用 Basic Pitch；麦克风使用 FFT。首次文件识别需下载约 725KB 模型，另需加载运行库。</p></details>
     </div>
 
@@ -404,7 +446,7 @@ body{background:#f6f4ee}
   </div>
 
   <div class="results-panel">
-    <div id="resultTools"></div>
+    <button hidden id="upgrade" data-i18n="upgrade"></button><div id="resultTools"></div>
     <div class="res-hdr"><h2 data-i18n="results">识别结果</h2><span class="cnt" id="resultCount">0 段</span><button id="reviewOnly" aria-pressed="false"></button></div>
     <div class="transpose-bar" id="transposeBar"><span class="tx-label" data-i18n="transpose">变调</span><button class="tx-btn" data-d="-6">−6</button><button class="tx-btn" data-d="-5">−5</button><button class="tx-btn" data-d="-4">−4</button><button class="tx-btn" data-d="-3">−3</button><button class="tx-btn" data-d="-2">−2</button><button class="tx-btn" data-d="-1">−1</button><button class="tx-btn on" data-d="0">0</button><button class="tx-btn" data-d="1">+1</button><button class="tx-btn" data-d="2">+2</button><button class="tx-btn" data-d="3">+3</button><button class="tx-btn" data-d="4">+4</button><button class="tx-btn" data-d="5">+5</button><button class="tx-btn" data-d="6">+6</button><span class="tx-val" id="txVal">±0</span></div>
     <div class="conf-bar" id="confBar"><span class="conf-label" data-i18n="minimumConfidence">最低可信度</span><input type="range" id="confRange" min="0" max="100" value="0" step="5"><span class="conf-val" id="confVal">0%</span></div>
@@ -425,6 +467,7 @@ body{background:#f6f4ee}
 <script>
 ChordI18n.register({
   en: {
+    "quickTitle": "Quick", "viewHigh":"View high precision results", "pitchFallback":"Separation complete. Used spectrum analysis because pitch detection was unavailable.", "quickHelp": "Solo instruments and simple backing · Up to 15 min", "preciseTitle": "High precision", "recommended": "Songs with vocals", "preciseHelp": "Separate vocals and bass first · Up to 5 min · 172 MB initial model download", "runPrecise": "Separate & detect chords", "listenStems": "Listen to individual tracks", "sourceTrack": "Original", "otherTrack": "Other instruments", "voiceTrack": "Vocals", "bassTrack": "Bass", "drumTrack": "Drums", "upgrade": "Try high precision with this song", "separating": "Separating tracks {pct}%", "precisionFail": "Separation failed. Retry or use Quick.", "preparing": "Preparing separation…", "precisionDone": "High precision complete",
     review:"Review", reviewOnly:"Review only", reanalyze:"Reanalyze", confirmAnalyze:"Reanalyzing replaces saved edits. Continue?",
     pageTitle:"ChordDetective · Chord Detection", brandName:"ChordDetective", heroSub:"Detect chords from uploaded songs or your microphone with Spotify Basic Pitch and FFT chroma.", languageLabel:"Language",
     inputSource:"Input source", microphone:"Microphone", micNote:"Live · Default", fileUpload:"Upload file", fileNote:"Fast analysis · Low resources", stemSeparation:"AI stem separation", demucsNote:"Demucs · High resources", audioTranspose:"Audio transposer", transposeNote:"Convert · Download WAV",
@@ -440,6 +483,7 @@ ChordI18n.register({
     loading:"Loading...", ready:"✓ Ready", failed:"Failed: {message}", emptyMic:"Press Start Listening → play a chord", emptyFile:"Upload a song to begin"
   },
   "zh-CN": {
+    "quickTitle": "快速识别", "viewHigh":"查看高精度结果", "pitchFallback":"分轨完成。音高模型不可用，已使用频谱分析。", "quickHelp": "吉他、钢琴独奏或简单伴奏 · 最长 15 分钟", "preciseTitle": "高精度识别", "recommended": "原唱推荐", "preciseHelp": "先分离人声和贝斯 · 最长 5 分钟 · 首次下载约 172 MB", "runPrecise": "开始高精度识别", "listenStems": "分轨试听", "sourceTrack": "原曲", "otherTrack": "其他乐器", "voiceTrack": "人声", "bassTrack": "贝斯", "drumTrack": "鼓组", "upgrade": "用高精度重新识别这首歌", "separating": "正在分离音轨 {pct}%", "precisionFail": "分轨失败，请重试或使用快速识别。", "preparing": "正在准备分轨模型…", "precisionDone": "高精度识别完成",
     review:"建议复核", reviewOnly:"只看待复核", reanalyze:"重新识别", confirmAnalyze:"重新识别会覆盖已保存的修改，继续吗？",
     pageTitle:"ChordDetective / 和弦侦查员", brandName:"和弦侦查员", heroSub:"上传歌曲或麦克风实时检测和弦。Spotify Basic Pitch + FFT chroma 双引擎。", languageLabel:"语言",
     inputSource:"输入源", microphone:"麦克风", micNote:"实时 · 默认", fileUpload:"文件上传", fileNote:"快速分析 · 低资源", stemSeparation:"AI 音轨分离", demucsNote:"Demucs · 高资源", audioTranspose:"音频转调", transposeNote:"转换 · 下载 WAV",
@@ -455,6 +499,7 @@ ChordI18n.register({
     loading:"加载中...", ready:"✓ 就绪", failed:"失败: {message}", emptyMic:"点击开始监听 → 弹奏和弦", emptyFile:"上传歌曲开始分析"
   },
   "zh-TW": {
+    "quickTitle": "快速識別", "viewHigh":"查看高精度結果", "pitchFallback":"分軌完成。音高模型不可用，已使用頻譜分析。", "quickHelp": "吉他、鋼琴獨奏或簡單伴奏 · 最長 15 分鐘", "preciseTitle": "高精度識別", "recommended": "原唱推薦", "preciseHelp": "先分離人聲和貝斯 · 最長 5 分鐘 · 首次下載約 172 MB", "runPrecise": "開始高精度識別", "listenStems": "分軌試聽", "sourceTrack": "原曲", "otherTrack": "其他樂器", "voiceTrack": "人聲", "bassTrack": "貝斯", "drumTrack": "鼓組", "upgrade": "用高精度重新識別這首歌", "separating": "正在分離音軌 {pct}%", "precisionFail": "分軌失敗，請重試或使用快速識別。", "preparing": "正在準備分軌模型…", "precisionDone": "高精度識別完成",
     review:"建議複核", reviewOnly:"只看待複核", reanalyze:"重新識別", confirmAnalyze:"重新識別會覆蓋已儲存的修改，繼續嗎？",
     pageTitle:"ChordDetective / 和弦偵查員", brandName:"和弦偵查員", heroSub:"上傳歌曲或麥克風實時檢測和弦。Spotify Basic Pitch + FFT chroma 雙引擎。", languageLabel:"語言",
     inputSource:"輸入源", microphone:"麥克風", micNote:"實時 · 默認", fileUpload:"文件上傳", fileNote:"快速分析 · 低資源", stemSeparation:"AI 音軌分離", demucsNote:"Demucs · 高資源", audioTranspose:"音頻轉調", transposeNote:"轉換 · 下載 WAV",
@@ -558,7 +603,7 @@ function mixMono(b){if(b.numberOfChannels===1)return new Float32Array(b.getChann
 const chordExpected=Harmony.tones;
 
 async function analyzeFile(){
-  if(!S.buf||!S.ml||fileDecoding)return;
+  if(!S.buf||!S.ml||fileDecoding||S.highMode)return;
   const token=analysisTasks.next(),buffer=S.buf;
   const current=()=>analysisTasks.current(token)&&S.buf===buffer&&S.mode==="file";
   const previous={res:S.res,resultsReady:S.resultsReady};
@@ -613,6 +658,7 @@ reviewButton.onclick=()=>{
   renderRes();drawWaveform();$("resultScroll").scrollTop=0;
 };
 function renderRes(){
+  updateMethods();
   document.querySelector(".app").classList.toggle("has-results",!!(S.res.length||S.resultsReady||S.micListening));
   const count=S.res.filter(needsReview).length;
   reviewButton.disabled=!count;
@@ -740,10 +786,11 @@ const songStorage=ToolCore.createStorage({open:(...args)=>window.indexedDB.open(
 let saveVersion=0,fileDecoding=false;
 async function refreshSavedSongs(){try{const songs=(await songStorage.list()).sort((a,b)=>(b.lastOpened||0)-(a.lastOpened||0)),select=$("savedSongs");select.innerHTML=`<option value="">${t("songHistory")}</option>`;for(const song of songs){const opt=document.createElement("option");opt.value=song.id;opt.textContent=song.name;select.appendChild(opt)}select.value=S.songId||"";$("deleteSaved").disabled=!select.value;$("clearHistory").disabled=!songs.length}catch(e){saveFeedback("saveFailed");console.warn(e)}}
 async function persistSong(){
-  if(!S.songId||!S.audioData)return;
+  if(!S.songId||!S.audioData||S.mode!=="file")return;
   const version=++saveVersion,id=S.songId;
   // Capture the song and results before any asynchronous work; never read another song's state later.
-  const snapshot={id,name:S.fn,size:S.fileSize,lastOpened:Date.now(),audioData:S.audioData,results:structuredClone(S.res),resultsReady:S.resultsReady,vocalReduced:S.vocalReduced};
+  rememberResult();
+  const snapshot={quality:precise?"high":"quick",versions:structuredClone(versions),id,name:S.fn,size:S.fileSize,lastOpened:Date.now(),audioData:S.audioData,results:structuredClone(S.res),resultsReady:S.resultsReady,vocalReduced:S.vocalReduced};
   saveFeedback("savingLocal");
   try{await songStorage.put(snapshot);if(version===saveVersion&&S.songId===id)saveFeedback("savedLocal");await refreshSavedSongs()}
   catch(e){if(version===saveVersion&&S.songId===id)saveFeedback("saveFailed");console.warn(e)}
@@ -755,6 +802,112 @@ function makeVocalReducedBuffer(source){
   Harmony.reduceCenter(source.getChannelData(0),source.getChannelData(1),out.getChannelData(0),source.sampleRate);
   return out;
 }
+let precise=new URLSearchParams(location.search).get("quality")==="high";
+let stems=null, precisionBusy=false, consent=false;
+const versions={quick:null,high:null};
+function rememberResult(){
+  if(S.resultsReady) versions[precise?"high":"quick"]=S.res;
+}
+function updateMethods(){
+  S.highMode=precise;
+  document.querySelector(".app").classList.toggle("precise",precise);
+  $("quickMode").setAttribute("aria-pressed",String(!precise));
+  $("preciseMode").setAttribute("aria-pressed",String(precise));
+  $("precisionTools").hidden=!precise||!S.buf;
+  $("stemPanel").hidden=!stems;
+  $("upgrade").disabled=precisionBusy;
+  $("upgrade").dataset.i18n=versions.high?"viewHigh":"upgrade";
+  $("upgrade").textContent=t($("upgrade").dataset.i18n);
+  $("upgrade").hidden=precise||!S.buf||!S.resultsReady||S.mode!=="file";
+  $("precisionStart").disabled=precisionBusy;
+}
+function selectMethod(high){
+  if(fileDecoding||high===precise)return;
+  rememberResult();
+  cancelAnalysis();stopPlay(true);resultEditor?.reset();
+  precise=high;
+  const url=new URL(location.href);
+  if(high)url.searchParams.set("quality","high");else url.searchParams.delete("quality");
+  history.replaceState(null,"",url);
+  $("precisionProgress").textContent="";
+  $("stemChoice").value="original";
+  reviewButton.setAttribute("aria-pressed","false");
+  updateMethods();
+  if(!S.origBuf||!S.buf)return;
+  S.buf=high||!S.vocalReduced?S.origBuf:makeVocalReducedBuffer(S.origBuf);
+  const rows=versions[high?"high":"quick"];
+  S.res=rows||[];S.resultsReady=!!rows;
+  renderRes();resizeCanvas();setFileInfo();
+  setStatus(rows?"statusRestored":"statusAudioReady");
+  if(!high&&!rows){if(S.ml)analyzeFile();else loadModel()}
+}
+function precisionStatus(key,params){
+  setStatus(key,params);
+  $("precisionProgress").textContent=t(key,params);
+}
+async function runPrecision(){
+  if(!precise||!S.buf||precisionBusy||fileDecoding)return;
+  if(S.origBuf.duration>300){precisionStatus("separationTooLong");return}
+  if(S.resultsReady&&!allowReanalysis())return;
+  if(!consent&&!confirm(t("confirmSeparation")))return;
+  consent=true;
+  const token=analysisTasks.next(), source=S.origBuf;
+  const current=()=>analysisTasks.current(token)&&S.origBuf===source&&precise&&S.mode==="file";
+  precisionBusy=true;updateMethods();stopPlay(true);resultEditor?.busy(true);
+  precisionStatus("preparing");
+  try{
+    const engine=await import("./precision.js?v=1");
+    if(!current())return;
+    const tracks=stems||await engine.separate(source,current,pct=>precisionStatus("separating",{pct}));
+    if(!current())return;
+    stems=tracks;updateMethods();
+    if(!S.model){
+      try{S.model=await tf.loadGraphModel(BP_URL);S.ml=true}
+      catch(error){console.warn("Using spectrum analysis",error)}
+    }
+    if(!current())return;
+    const {rows,fallback}=await engine.recognize(tracks,S.model,current,pct=>precisionStatus("statusInferenceProgress",{pct}));
+    if(!current())return;
+    resultEditor?.reset();S.res=rows;S.resultsReady=true;rememberResult();
+    renderRes();drawWaveform();precisionStatus(fallback?"pitchFallback":"precisionDone");
+    await persistSong();
+  }catch(error){
+    if(current()){precisionStatus("precisionFail");console.error(error)}
+  }finally{
+    precisionBusy=false;
+    if(current())resultEditor?.busy(false);
+    updateMethods();
+  }
+}
+$("quickMode").onclick=()=>selectMethod(false);
+$("preciseMode").onclick=()=>selectMethod(true);
+$("precisionStart").onclick=runPrecision;
+$("upgrade").onclick=()=>{
+  if(!S.origBuf||fileDecoding||precisionBusy)return;
+  if(!versions.high){
+    if(S.origBuf.duration>300){setStatus("separationTooLong");alert(t("separationTooLong"));return}
+    if(!consent&&!confirm(t("confirmSeparation")))return;
+    consent=true;
+  }
+  selectMethod(true);
+  $("precisionTools").scrollIntoView({block:"center"});
+  if(!versions.high)runPrecision();
+};
+$("stemChoice").onchange=()=>{
+  if(!stems)return;
+  const track=stems[$("stemChoice").value], resume=S.playing;
+  stopPlay(false);
+  S.buf=S.origBuf;
+  if(track){
+    const buffer=new AudioBuffer({length:track.left.length,numberOfChannels:2,sampleRate:44100});
+    buffer.copyToChannel(track.left,0);buffer.copyToChannel(track.right,1);
+    S.buf=buffer;
+  }
+  drawWaveform();
+  if(resume)playAt(S.pa);
+};
+updateMethods();
+
 function beginFileLoad(){reviewButton.setAttribute("aria-pressed","false");const token=fileTasks.next();cancelAnalysis();resultEditor?.reset();resultEditor?.busy(true);fileDecoding=true;saveVersion++;saveFeedback("");stopPlay(true);stopMic();setStatus("statusDecoding");return token}
 function fileLoadFailed(error,token){if(!fileTasks.current(token))return;fileDecoding=false;resultEditor?.busy(false);setStatus(["fileTooLarge","audioTooLong"].includes(error.message)?error.message:"decodingFailed");console.warn(error)}
 async function loadSongRecord(song,save=true,token=beginFileLoad()){
@@ -766,13 +919,17 @@ async function loadSongRecord(song,save=true,token=beginFileLoad()){
     if(!fileTasks.current(token))return;
     ToolCore.validateDuration(decoded.duration);
     S.mode="file";S.fn=song.name;S.fileSize=song.size||song.audioData.byteLength;S.songId=song.id;S.audioData=song.audioData;
-    S.vocalReduced=!!song.vocalReduced;S.res=Array.isArray(song.results)?song.results:[];S.resultsReady=!!song.resultsReady||S.res.length>0;S.origBuf=decoded;
-    S.buf=S.vocalReduced?makeVocalReducedBuffer(decoded):decoded;
+    stems=null;$("stemChoice").value="original";$("precisionProgress").textContent="";
+    versions.quick=song.versions?.quick??(!song.versions&&(song.resultsReady||song.results?.length)?song.results:null);
+    versions.high=song.versions?.high??null;
+    const saved=versions[precise?"high":"quick"];
+    S.vocalReduced=!!song.vocalReduced;S.res=saved||[];S.resultsReady=!!saved;S.origBuf=decoded;
+    S.buf=!precise&&S.vocalReduced?makeVocalReducedBuffer(decoded):decoded;
     fileDecoding=false;resultEditor?.busy(false);
     $("vocalReduce").disabled=modelLoading||decoded.numberOfChannels<2;$("vocalReduce").checked=S.vocalReduced;$("playBtn").disabled=false;$("floatBtn").style.display="flex";
     setFileInfo();resizeCanvas();renderRes();drawWaveform();setStatus(S.res.length?"statusRestored":"statusAudioReady");
     if(save)persistSong();
-    if(!S.resultsReady){if(S.ml)analyzeFile();else loadModel()}
+    if(!precise&&!S.resultsReady){if(S.ml)analyzeFile();else loadModel()}
   }catch(error){fileLoadFailed(error,token)}
   finally{if(actx)await actx.close().catch(()=>{})}
 }
@@ -797,11 +954,11 @@ async function loadModel(force=false){
   try{S.model=await tf.loadGraphModel(BP_URL);S.ml=true;pb.style.display="none";pt.textContent="";
   }catch(e){pb.style.display="none";pt.textContent=t("failed",{message:e.message});setStatus("statusLoadFailed");btn.disabled=false;btn.hidden=!!S.resultsReady;
   }finally{modelLoading=false;$("vocalReduce").disabled=!(S.origBuf?.numberOfChannels>1)}
-  if(S.ml&&S.mode==="file"&&S.buf&&(!S.resultsReady||(force&&requested===S.buf&&requestedRows===S.res))&&!fileDecoding)await analyzeFile();
+  if(!S.highMode&&S.ml&&S.mode==="file"&&S.buf&&(!S.resultsReady||(force&&requested===S.buf&&requestedRows===S.res))&&!fileDecoding)await analyzeFile();
 }
 
 function showInputMode(mode,updateUrl=true){const tab=$("inputTabs").querySelector(`[data-mode="${mode}"]`);if(!tab||!["mic","file"].includes(mode))return;
-  if(mode!==S.mode){fileTasks.next();fileDecoding=false;cancelAnalysis();resultEditor?.reset();stopPlay(true)}
+  if(mode!==S.mode){stems=null;fileTasks.next();fileDecoding=false;cancelAnalysis();resultEditor?.reset();stopPlay(true)}
   $("inputTabs").querySelectorAll(".tab").forEach(t=>t.classList.remove("on"));tab.classList.add("on");S.mode=mode;
   if(updateUrl){const url=new URL(location.href);url.searchParams.set("mode",mode);history.replaceState(null,"",url)}
   if(S.mode==="file"){$("fileSection").style.display="block";$("micSection").classList.remove("show");$("fileCards").style.display="";stopMic();if(S.buf)$("floatBtn").style.display="flex";resizeCanvas()}
