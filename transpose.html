@@ -22,26 +22,25 @@ main{display:grid;grid-template-columns:350px minmax(0,1fr);gap:16px;align-items
 @media(max-width:850px){main{grid-template-columns:1fr}.controls{position:static}.mode-nav{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.app{width:min(100vw - 20px,1180px);padding-top:16px}.topbar{display:grid;gap:14px}.brand img{width:44px;height:44px}.title{font-size:30px}.subtitle{font-size:13px}.top-actions{width:100%}.language-select,.home-link{flex:1;justify-content:center;min-width:0}.mode-nav{grid-template-columns:1fr}.mode-link{min-height:52px}.canvas-wrap{height:215px}.transport{grid-template-columns:1fr}}
 </style>
-<link rel="stylesheet" href="cafe-theme.css?v=cafe3">
+<link rel="stylesheet" href="cafe-theme.css?v=cafe4">
 <style>@media(min-width:641px){.mode-nav.melody-tool-nav{grid-template-columns:repeat(4,minmax(0,1fr))}}</style></head>
 <body>
 <div class="app">
-  <header class="topbar">
-    <div class="brand"><a href="index.html"><img src="favicon.svg" alt="" width="54" height="54"></a><div><div class="eyebrow">CHORDDETECTIVE / 和弦侦查员</div><h1 class="title" data-i18n="heading">音频转调</h1><p class="subtitle" data-i18n="subtitle">上传歌曲，在不改变速度的情况下升降 Key，然后下载转换后的 WAV 文件。</p></div></div>
-    <div class="top-actions"><select class="language-select" data-language-select data-i18n-aria-label="languageLabel"><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="en">English</option></select><a class="home-link" href="index.html" data-i18n="home">← 主页</a></div>
-  </header>
-  <div class="cafe-discovery">
+  <header class="hero"><svg class="strings" aria-hidden="true" viewBox="0 0 1180 160" preserveAspectRatio="none"><path d="M230 210 C580 190 620 -110 1200 100" fill="none" stroke="#ffc698" opacity=".32" stroke-width="1.2"/><path d="M230 210 C580 167 620 -73 1200 72" fill="none" stroke="#ffc698" opacity=".32" stroke-width="1.2"/><path d="M230 210 C580 144 620 -36 1200 44" fill="none" stroke="#ffc698" opacity=".32" stroke-width="1.2"/><path d="M230 210 C580 121 620 1 1200 16" fill="none" stroke="#ffc698" opacity=".32" stroke-width="1.2"/><path d="M230 210 C580 98 620 38 1200 -12" fill="none" stroke="#ffc698" opacity=".32" stroke-width="1.2"/><path d="M230 210 C580 75 620 75 1200 -40" fill="none" stroke="#ffc698" opacity=".32" stroke-width="1.2"/></svg>
+      <div class="hero-left"><div class="hero-badge"><span class="dot"></span>CHORDDETECTIVE</div><h1><img class="hero-logo" src="favicon.svg" alt="" width="48" height="48"><span data-i18n="heading">音频转调</span></h1>  <div class="cafe-discovery">
     <a href="https://chord.cafe" target="_blank" rel="noopener noreferrer" data-i18n="visitCafe">去 Chord.Cafe 找和弦谱 ↗</a>
     <span data-i18n="cafeDescription">免费转调 · 乐理教程</span>
-  </div>
-
-  <nav class="mode-nav melody-tool-nav" data-i18n-aria-label="modeNavLabel">
-    <a class="mode-link" href="index.html?mode=mic"><span class="mode-icon">🎤</span><span class="mode-copy"><strong data-i18n="microphone">麦克风</strong><small data-i18n="micNote">实时识别 · 默认</small></span></a>
-    <a class="mode-link" href="index.html?mode=file"><span class="mode-icon">♪</span><span class="mode-copy"><strong data-i18n="quickAnalysis">快速文件分析</strong><small data-i18n="analysisNote">识别和弦 · 低资源</small></span></a>
-    <div class="mode-link current" aria-current="page"><span class="mode-icon">↕</span><span class="mode-copy"><strong data-i18n="audioTranspose">音频转调</strong><small data-i18n="currentMode">转换与下载 · 当前模式</small></span></div>
-    <a class="mode-link" href="melody.html"><span class="mode-icon" aria-hidden="true">♫</span><span class="mode-copy"><strong data-i18n="humMelody">哼唱转旋律</strong><small data-i18n="humMelodyNote">把哼唱变成音符</small></span></a>
-  </nav>
-
+  </div></div>
+    <div class="hero-actions"><select class="language-select" data-language-select data-i18n-aria-label="languageLabel"><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="en">English</option></select><div class="hero-status" data-i18n="deviceBadge">仅在本机处理</div></div>
+  </header>
+  <div class="glass card-main">
+      <div class="tabs melody-tool-nav" id="inputTabs">
+        <a class="tab" href="index.html?mode=mic" data-mode="mic"><span class="tab-icon">🎤</span><span class="tab-copy"><span class="tab-title" data-i18n="microphone">麦克风</span><span class="tab-note" data-i18n="micNote">实时 · 默认</span></span></a>
+        <a class="tab" href="index.html?mode=file" data-mode="file"><span class="tab-icon">♪</span><span class="tab-copy"><span class="tab-title" data-i18n="fileUpload">文件上传</span><span class="tab-note" data-i18n="fileNote">快速分析 · 低资源</span></span></a>
+        <a class="tab" data-mode="melody" href="melody.html"><span class="tab-icon" aria-hidden="true">♫</span><span class="tab-copy"><span class="tab-title" data-i18n="humMelody">哼唱转旋律</span><span class="tab-note" data-i18n="humMelodyNote">把哼唱变成音符</span></span></a>
+        <a class="tab on" data-mode="transpose" aria-current="page" href="transpose.html"><span class="tab-icon">↕</span><span class="tab-copy"><span class="tab-title" data-i18n="audioTranspose">音频转调</span><span class="tab-note" data-i18n="transposeNote">转换 · 下载 WAV</span></span></a>
+      </div>
+  <p class="tool-notice" data-i18n="subtitle"></p>
   <div class="privacy-band"><strong data-i18n="localOnly">仅在本机处理</strong><span data-i18n="privacyCopy">音频不会上传到服务器，关闭页面后不会保留。</span></div>
   <p class="tool-notice" data-i18n="fileLimits">支持最大 64MB、15 分钟以内的音频。</p>
 
@@ -79,9 +78,10 @@ main{display:grid;grid-template-columns:350px minmax(0,1fr);gap:16px;align-items
       </section>
     </section>
   </main>
+  </div>
 </div>
 
-<script src="i18n.js?v=cafe3"></script>
+<script src="i18n.js?v=cafe4"></script>
 <script src="tool-core.js?v=20261205-replace-all"></script>
 <script type="module">
 import { processOffline } from 'https://esm.sh/@soundtouchjs/audio-worklet@2.1.1';

@@ -1,10 +1,5 @@
 * { box-sizing: border-box; }
 body { margin: 0; }
-.melody-app { max-width: 950px; margin-inline: auto; }
-.melody-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
-.melody-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--green); font-weight: 750; text-decoration: none; }
-.melody-top select { padding-inline: 10px; font: inherit; }
-.melody-app h1 { margin: 0; }
 .melody-intro { margin: 10px 0 20px; color: var(--dim); line-height: 1.65; }
 .melody-record, .melody-result { padding: clamp(14px, 3vw, 24px); }
 .melody-result { margin-top: 14px; }

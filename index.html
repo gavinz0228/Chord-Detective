@@ -242,25 +242,9 @@ tbody tr.paused-row{background:rgba(167,139,250,.12);border-left-color:var(--pur
 @media(max-width:600px){h1{font-size:42px}.app{width:min(100vw - 20px,1280px)}.hero{padding-bottom:18px}.hero-actions{width:100%}.hero-status{flex:1;min-width:0}.language-select{flex:none;width:118px;min-width:118px}}
 #reanalyze{width:auto;padding:0 12px;margin-left:auto;white-space:nowrap;font-size:12px}#reanalyze[hidden]{display:none}.vocal-tools{flex-wrap:wrap}.review-flag{display:inline-block;margin-left:.45em;padding:.12em .45em;border-radius:.4em;background:#ffe6b7;color:#763800;font-size:12px;font-weight:600}
 </style>
-<link rel="stylesheet" href="cafe-theme.css?v=cafe3">
+<link rel="stylesheet" href="cafe-theme.css?v=cafe4">
 <style>
-body{background:#f6f4ee}
-.app{max-width:1180px;padding-top:20px}
-.app .hero{position:relative;isolation:isolate;overflow:hidden;flex-direction:row;align-items:center;justify-content:space-between;margin:0 0 18px;padding:28px 34px;border-radius:22px;background:radial-gradient(ellipse at 85% 110%,#72553b88,transparent 48%),linear-gradient(115deg,#102f29,#205247);box-shadow:0 9px 26px #132f2614}
-.hero .strings{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.hero .hero-badge{display:none}
-.hero h1{background:none;-webkit-text-fill-color:currentColor;color:#fffaf0;font-size:clamp(26px,3vw,40px);letter-spacing:-.02em;margin:0}
-.hero .cafe-discovery{margin:14px 0 0;font-size:13px}
-.hero .cafe-discovery span{color:#e0ebe5}
-.hero .hero-actions{display:flex;align-items:center;width:auto;gap:12px}
-.hero #status{flex:0 1 auto;min-width:95px;overflow-wrap:anywhere;background:#10372e;color:#fff6e7;border:1px solid #ffffff42;box-shadow:none}
-.hero select.language-select{background-color:#fffaf1;color:#153e34}
-.app .card-main,.app .results-panel,.app .wave-panel{background:#fffdf8;box-shadow:0 6px 22px #4f392509;border-radius:18px;margin-bottom:16px}
-.app .card-main{padding:20px}
 .card-main .card-num,.card-main .card-label,.app .met-note,.metrics .met-div:last-of-type{display:none}
-#inputTabs{margin:0 0 16px;gap:5px}
-#inputTabs .tab{min-width:0;padding:13px 10px}
-#inputTabs .tab.on{box-shadow:0 3px 7px #15382d21}
 #fileSection:not([style*="none"]){display:grid!important;grid-template-columns:1.2fr 1fr;column-gap:22px;align-items:center}
 #fileSection>*{grid-column:2;min-width:0}
 #fileSection .dropzone{grid-column:1;grid-row:1/7;align-self:stretch;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;min-height:190px;margin:0;background:radial-gradient(#22574513 .85px,transparent 1px) 0 0/12px 12px,#eff5ee;border:1.5px dashed #88aa97;border-radius:14px}
@@ -312,18 +296,6 @@ body{background:#f6f4ee}
 #resultScroll .cbar{display:inline-block;vertical-align:middle;width:60px;margin-right:8px}
 #resultScroll td:last-child{font-variant-numeric:tabular-nums}
 @media(max-width:760px){
-.app{width:calc(100% - 20px);padding-top:10px}
-.app .hero{padding:18px;align-items:start;flex-direction:column;gap:10px;border-radius:16px}
-.hero .hero-actions{justify-content:space-between;width:100%;flex-wrap:wrap}
-.hero .hero-logo{width:32px;height:32px}
-.hero .strings{opacity:.55}
-.app .card-main{padding:12px}
-#inputTabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
-#inputTabs .tab{grid-column:span 2;justify-content:center;text-align:center;min-width:0;padding:6px 2px;font-size:12px;line-height:1.3}
-#inputTabs .tab:nth-child(-n+2){grid-column:span 3;font-size:14px}
-#inputTabs .tab:nth-child(n+3) .tab-icon{display:none}
-#inputTabs .tab{min-height:42px;overflow-wrap:anywhere}
-#inputTabs .tab-copy>*:not(.tab-title){display:none}
 #fileSection:not([style*="none"]){display:block!important}
 #fileSection .dropzone{min-height:160px;padding:18px 8px;margin-bottom:10px}
 .metrics .met{min-width:0}
@@ -344,8 +316,6 @@ body{background:#f6f4ee}
 }
 </style>
 <style>
-#inputTabs{grid-template-columns:repeat(4,minmax(0,1fr))}
-#inputTabs .tab:nth-child(n){grid-column:auto}
 #fileSection .methods{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px;text-align:left}
 .methods button{position:relative;text-align:left;padding:15px 18px;border:1px solid #d6ded7;border-radius:13px;background:#fff;color:#214e41;cursor:pointer;line-height:1.5}
 .methods button[aria-pressed=true]{background:#eef6f0;border-color:#25624e;box-shadow:inset 0 0 0 1px #25624e}
@@ -367,7 +337,6 @@ body{background:#f6f4ee}
 #precisionStart:disabled{opacity:.65}
 .app.precise #fileSection .tool-notice,.app.precise .vocal-tools,.app.precise #fileCards,.app.precise #upgrade{display:none!important}
 @media(max-width:760px){
-#inputTabs{grid-template-columns:1fr 1fr}
 #fileSection .methods{gap:7px}
 .methods button{padding:10px}
 .methods button b{font-size:14px}
@@ -458,7 +427,7 @@ body{background:#f6f4ee}
 </button>
 
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.21.0/dist/tf.min.js"></script>
-<script src="i18n.js?v=cafe3"></script>
+<script src="i18n.js?v=cafe4"></script>
 <script src="tool-core.js?v=20261205-replace-all"></script>
 <script src="result-editor.js?v=20261205-replace-all"></script>
 <script src="chord-playback.js?v=20261213-stems"></script>

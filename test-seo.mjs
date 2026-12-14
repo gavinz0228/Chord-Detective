@@ -17,6 +17,11 @@ for(const url of urls){
   assert.equal(html.match(/<h1\b/g).length,1);
   assert.equal(html.match(/<title>/g).length,1);
   titles.add(html.match(/<title>(.*?)<\/title>/)[1]);
+  const tabs=[...html.matchAll(/<(?:button|a) class="tab([^"]*)"[^>]*data-mode="([^"]+)"/g)];
+  assert.deepEqual(tabs.map(t=>t[2]),['mic','file','melody','transpose']);
+  const active=route.endsWith('/live')?'mic':route.match(/\/(melody|transpose)$/)?.[1]||'file';
+  assert.deepEqual(tabs.filter(t=>t[1].includes(' on')).map(t=>t[2]),[active]);
+  assert.ok(html.includes('<header class="hero">'));
   const links=[...html.matchAll(/hreflang="[^"]+" href="([^"]+)"/g)];
   assert.equal(links.length,4);
   for(const [,link] of links)assert.ok(urls.includes(link));
